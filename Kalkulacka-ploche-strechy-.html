@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulačka cenových ponúk – ploché strechy</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#d9dde3;--ac:#d9531e;--ac2:#fff;--soft:#fbeee8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#e8ebef;--mu:#98a2b3;--bd:#323944;--ac:#ef7a4a;--ac2:#14171c;--soft:#2a2220}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--tx:#e8ebef;--mu:#98a2b3;--bd:#323944;--ac:#ef7a4a;--ac2:#14171c;--soft:#2a2220}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:2400px;margin:0 auto;padding:14px 18px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav,.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button.p{background:var(--ac);color:var(--ac2);border-color:var(--ac);font-weight:600}
+button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
+button.x{padding:4px 9px;color:var(--mu)}button:disabled{opacity:.45;cursor:not-allowed}button:disabled:hover{border-color:var(--bd)}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}.grid>div{min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:6px 8px}
+textarea{resize:vertical;min-height:60px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{font-size:12px;color:var(--mu);text-align:left;font-weight:600;padding:4px}
+td{padding:3px;vertical-align:middle}
+td.r,th.r{text-align:right;white-space:nowrap}
+.sum{position:sticky;top:12px}
+.sr{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--bd)}
+.sr.t{font-size:18px;font-weight:700;color:var(--ac);border-bottom:0;padding-top:8px}
+.sr.m{color:var(--mu);font-size:13px}
+.hide{display:none!important}tr.ph td{background:var(--soft);font-weight:700;padding:9px 8px;border-radius:6px;font-size:14px}tr.ph td button{margin-left:10px;font-weight:400}.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.phc{position:relative}.phc img{width:100%;height:120px;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px}.phc button{position:absolute;top:5px;right:5px;background:var(--card)}.q .qph{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.q .qph figure{margin:0;page-break-inside:avoid}.q .qph img{width:100%;height:220px;object-fit:cover;border-radius:4px;display:block}.q .qph figcaption{font-size:12px;color:#555;margin-top:2px}.q tr.pt td{background:#f2f2f2;font-weight:700}.q tr.ps td{font-style:italic}
+tr.gh td{font-size:12px;font-weight:700;color:var(--ac);padding:12px 4px 3px;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--bd)}
+.note{font-size:12px;color:var(--mu)}
+.q{background:#fff;color:#111;padding:28px;border:1px solid var(--bd);border-radius:6px;max-width:850px;margin:0 auto}
+.q table{min-width:0;font-size:13px}.q th{color:#555;border-bottom:2px solid #222;padding:5px}.q td{border-bottom:1px solid #ddd;padding:5px}
+.q h2{font-size:22px}.q .hd{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.q .tt{margin-left:auto;width:290px;margin-top:12px}.q .tt div{display:flex;justify-content:space-between;padding:3px 0}
+.q .tt .g{font-weight:700;font-size:17px;border-top:2px solid #222;margin-top:4px;padding-top:6px}
+.q small{color:#555}
+.li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+input[type=checkbox]{width:auto}.off input:not([type=checkbox]),.off select,.off textarea{opacity:.55}.q tr{page-break-inside:avoid}@page{margin:14mm}.tp{padding:8px 10px;border-left:4px solid var(--bd);margin-bottom:6px;border-radius:4px;background:var(--bg)}.tp.g{border-color:#2e9e5b}.tp.w{border-color:#e0a21b}.tp.b{border-color:#d33}.tp button{margin-left:8px;padding:2px 8px;font-size:13px}details{margin-top:10px;font-size:13px}.q img.lg{max-height:60px;max-width:220px;margin-bottom:6px}
+@media print{body{background:#fff}.nav,.btns,.top,.calc,.saved,.noprint{display:none!important}.wrap{padding:0}.q{border:0;padding:0}}
+
+table.it{min-width:900px}
+table.it th:nth-child(2){min-width:320px}
+textarea.nm{min-height:0;height:36px;resize:none;overflow:hidden;line-height:1.3;display:block}
+.q .ed{outline:none;border-radius:3px;cursor:text}
+.q .ed:hover{background:rgba(217,83,30,.1)}
+.q .ed:focus{background:rgba(217,83,30,.14);box-shadow:0 0 0 2px #d9531e}
+.q .ed:empty::before{content:attr(data-ph);color:#999}
+.q .bl .ed{font-size:12.5px;color:#555;white-space:pre-wrap}
+.q .bl div.ed{display:block}
+.q td>div.ed{display:block;min-height:1.2em}
+@media print{.q .ed:hover,.q .ed:focus{background:none;box-shadow:none}.q .ed:empty::before{content:none}.q div.ed:empty,.q .bl:has(.ed:empty){display:none}}
+@media(max-width:1700px){
+table.it{min-width:0}
+table.it,table.it tbody{display:block}
+table.it tr.thr{display:none}
+table.it tr[data-k]{display:grid;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--bd);align-items:end}
+table.it tr.gh,table.it tr.ph{display:block}
+table.it tr.gh td,table.it tr.ph td{display:block}
+table.it tr[data-k] td{display:block;padding:0;min-width:0}
+table.it tr[data-k] td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mu);margin-bottom:2px;font-weight:400}
+table.it tr[data-k] td.r{font-weight:600}
+table.it tr[data-k] td:nth-child(1){align-self:center}
+table.it tr[data-k] td:nth-child(11){justify-self:end}
+table.it input[type=checkbox]{width:22px;height:22px}
+}
+@media(max-width:1700px) and (min-width:701px){
+table.it tr[data-k]{grid-template-columns:34px repeat(5,minmax(0,1fr))}
+table.it tr[data-k] td:nth-child(1){grid-area:1/1}
+table.it tr[data-k] td:nth-child(2){grid-area:1/2/2/6}
+table.it tr[data-k] td:nth-child(3){grid-area:2/2}
+table.it tr[data-k] td:nth-child(4){grid-area:2/3}
+table.it tr[data-k] td:nth-child(5){grid-area:2/4}
+table.it tr[data-k] td:nth-child(6){grid-area:2/5}
+table.it tr[data-k] td:nth-child(7){grid-area:2/6}
+table.it tr[data-k] td:nth-child(8){grid-area:3/2}
+table.it tr[data-k] td:nth-child(9){grid-area:3/3}
+table.it tr[data-k] td:nth-child(10){grid-area:3/4}
+table.it tr[data-k] td:nth-child(11){grid-area:1/6}
+table.it tr[data-k] td.r{text-align:left}
+}
+@media(max-width:700px){
+table.it tr[data-k]{grid-template-columns:30px 1fr 1fr 1fr}
+table.it tr[data-k] td.r{text-align:left}
+table.it tr[data-k] td:nth-child(1){grid-area:1/1;align-self:center}
+table.it tr[data-k] td:nth-child(2){grid-area:1/2/2/4}
+table.it tr[data-k] td:nth-child(3){grid-area:2/2}
+table.it tr[data-k] td:nth-child(4){grid-area:2/3/3/5}
+table.it tr[data-k] td:nth-child(5){grid-area:3/2}
+table.it tr[data-k] td:nth-child(6){grid-area:3/3}
+table.it tr[data-k] td:nth-child(7){grid-area:3/4}
+table.it tr[data-k] td:nth-child(8){grid-area:4/2}
+table.it tr[data-k] td:nth-child(9){grid-area:4/3}
+table.it tr[data-k] td:nth-child(10){grid-area:4/4}
+table.it tr[data-k] td:nth-child(11){grid-area:1/4;justify-self:end}
+.q{padding:14px;overflow-x:auto}
+.q table{font-size:12px}
+.q th,.q td{padding:4px 3px}
+.q td:not(:first-child),.q th:not(:first-child){white-space:nowrap}
+.q .tt{width:100%}
+.q .qph{grid-template-columns:1fr}
+}
+.i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;border:1.5px solid var(--mu);border-radius:50%;font:italic 700 10px/1 Georgia,"Times New Roman",serif;color:var(--mu);cursor:help;vertical-align:middle;user-select:none;text-transform:none;letter-spacing:0;flex:none;font-style:italic}
+.i:hover{color:var(--ac);border-color:var(--ac)}
+#tipbox{display:none;position:fixed;z-index:9999;max-width:340px;background:var(--tx);color:var(--bg);font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:8px;white-space:pre-line;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none;font-weight:400;text-align:left;text-transform:none;letter-spacing:0}
+@media print{.i,#tipbox{display:none!important}}
+</style></head><body>
+<div class="wrap">
+<div class="top"><h1>🏠 Kalkulačka ponúk – ploché strechy</h1>
+<div class="nav"><button id="n-calc" class="on">Kalkulácia</button><button id="n-quote">Ponuka</button><button id="n-saved">Uložené ponuky</button></div></div>
+
+<div id="v-calc" class="calc">
+<div class="grid"><div>
+
+<div class="card"><h2>Zákazník a ponuka</h2><div class="f">
+<div><label>Číslo ponuky</label><input data-m="number"></div>
+<div><label>Dátum</label><input type="date" data-m="date"></div>
+<div><label>Platnosť (dní)</label><input type="number" data-m="valid"></div>
+<div><label>Zákazník</label><input data-m="client"></div>
+<div><label>Telefón</label><input data-m="phone"></div>
+<div><label>E-mail</label><input data-m="email"></div>
+<div><label>Adresa zákazníka</label><input data-m="caddr"></div>
+<div><label>IČO / DIČ zákazníka</label><input data-m="cids"></div>
+<div><label>Stav ponuky</label><select data-m="status"><option>Koncept</option><option>Odoslaná</option><option>Schválená</option><option>Zamietnutá</option></select></div>
+<div style="grid-column:1/-1"><label>Miesto realizácie / objekt</label><input data-m="object"></div></div></div>
+
+<div class="card"><h2>Časti strechy</h2><div class="tw"><table id="t-parts" style="min-width:560px"></table></div>
+<div class="btns" style="margin-top:8px"><button id="b-addpart">+ Pridať časť strechy</button></div>
+<p class="note">Jedna časť = jedna strecha s jednou skladbou (napr. rodinný dom PVC + garáž bitúmen). Každá časť má vlastnú plochu, obvod, vpusty a vlastné položky v tabuľkách nižšie. Skladbu do časti načítaš v karte Skladba strechy. Pri jednej streche nechaj len jednu časť.</p></div>
+<div class="card"><h2>Ceny, DPH a platby</h2><div class="f">
+<div><label>Prirážka materiál (%)</label><input type="number" step="0.1" data-p="mm"></div>
+<div><label>Prirážka práca (%)</label><input type="number" step="0.1" data-p="ml"></div>
+<div><label>Prirážka ostatné (%)</label><input type="number" step="0.1" data-p="mo"></div>
+<div><label>Prepad / odpad materiálu (%)</label><input type="number" step="0.1" data-p="waste"></div>
+<div><label>Zľava (%)</label><input type="number" step="0.1" data-p="disc"></div>
+<div><label>DPH (%)</label><input type="number" step="0.1" data-p="vat"></div>
+<div><label>Záloha (%)</label><input type="number" step="1" data-p="dep"></div>
+<div><label>Réžia (% z tržby)</label><input type="number" step="0.1" data-p="ovh"></div>
+<div><label>Prenesená daňová povinnosť</label><select data-p="rc"><option value="0">Nie – účtovať DPH</option><option value="1">Áno – DPH 0 %</option></select></div></div>
+<p class="note">Ceny položiek zadávajte bez DPH, ako nákupné/vlastné náklady. Prirážka sa pripočíta nad ne. Odpad sa počíta len pri materiáli s výpočtom podľa plochy. Sivé (odškrtnuté) položky ako demontáž či lešenie zapnite, ak ich zákazka potrebuje.</p></div>
+<div class="card"><h2>Koeficienty náročnosti</h2><div class="tw"><table id="t-cf" style="min-width:420px"></table></div>
+<div class="btns" style="margin-top:8px;align-items:center"><button id="b-addcf">+ Pridať koeficient</button><label style="display:flex;gap:6px;align-items:center;margin:0;font-size:13px;color:var(--tx)"><input type="checkbox" id="cfprod"> Znížiť aj výkon tímu (viac dní = vyššie náklady)</label></div>
+<div id="cfsum" style="margin-top:8px"></div><p class="note">Zaškrtnuté koeficienty sa sčítajú a zvýšia cenu všetkých prác pre zákazníka. V ponuke sa nezobrazujú – zákazník vidí len výslednú cenu práce. Percentá aj názvy môžeš prepísať.</p></div>
+
+<div class="card"><h2>Skladba strechy</h2><div class="f"><div><label>Predvoľba skladby</label><select id="var"></select></div><div class="mp"><label>Aktívna časť strechy</label><select id="ptarget"></select></div><div style="align-self:end" class="btns"><button id="b-var" class="p">Načítať skladbu</button><button id="b-vnew">+ Nová prázdna skladba</button></div></div>
+<div class="btns" style="margin-top:8px"><button id="b-psave">💾 Uložiť aktuálne položky ako novú skladbu</button><button id="b-pover">Prepísať vybranú</button><button id="b-pren">Premenovať</button><button id="b-pdel">Zmazať</button></div>
+<p class="note">Ako upraviť skladbu: načítaj ju, v tabuľkách Materiál / Práca / Ostatné pridaj, zmaž alebo prepíš položky (názvy, normy, ceny) a klikni na „Uložiť ako novú skladbu“ alebo „Prepísať vybranú“. Vstavané skladby sa neprepisujú – upravenú verziu si ulož ako vlastnú. Skladba si pamätá aj vypnuté riadky a popis rozsahu prác. Načítanie nahradí položky v aktívnej časti strechy. Pri viacerých častiach sa ukladanie skladby, „Predvolené položky“ aj „Doplniť kontrolný zoznam“ týkajú aktívnej časti.</p><div id="pinfo" class="note"></div></div>
+<div class="card"><h2>Pomocník: plocha z rozmerov</h2><textarea id="dims" data-m="dims" rows="2" placeholder="Rozmery častí strechy v metroch, napr. 12x8; 6,5x4 (oddeľte bodkočiarkou alebo riadkom)"></textarea><div class="btns" style="margin-top:8px;align-items:center"><button id="b-dims">Prepočítať a použiť</button><span class="note" id="dr"></span></div><div class="mp" style="margin-top:8px;max-width:280px"><label>Použiť pre časť strechy</label><select id="pdims"></select></div></div>
+<div class="card"><h2>Materiál</h2><div class="tw"><table id="t-mat" class="it"></table></div><div class="btns" style="margin-top:8px"><button data-add="mat">+ Pridať materiál</button><button id="b-hide-mat"></button><button data-chk="mat">Doplniť kontrolný zoznam</button></div><p class="note">Sivé riadky sú kontrolný zoznam položiek, ktoré bežne patria do plochej strechy, zoradené podľa vrstiev zdola nahor. Do ceny sa nepočítajú, kým ich nezaškrtneš ✓. Všetko (názov, norma, cena) sa dá prepísať. Ceny sú orientačné nákupné ceny bez DPH – over si ich u svojho dodávateľa.</p></div>
+<div class="card"><h2>Práca (cena pre zákazníka)</h2><div class="tw"><table id="t-lab" class="it"></table></div><div class="btns" style="margin-top:8px"><button data-add="lab">+ Pridať prácu</button><button id="b-hide-lab"></button><button data-chk="lab">Doplniť kontrolný zoznam</button></div><p class="note">Sivé riadky sú bežné práce, na ktoré sa pri kalkulácii zabúda – hlavne demontáž, detaily a kontrola. Ceny sú orientačné náklady na jednotku bez DPH, upravíš ich podľa svojho tímu.</p></div>
+<div class="card"><h2>Ostatné (doprava, lešenie, likvidácia…)</h2><div class="tw"><table id="t-oth" class="it"></table></div><div class="btns" style="margin-top:8px"><button data-add="oth">+ Pridať položku</button><button id="b-hide-oth"></button><button data-chk="oth">Doplniť kontrolný zoznam</button></div><p class="note">Vozidlo, palivo, stravné a náradie tímu sa počítajú v časti Ľudia a pracovné náklady – sem ich nedávaj ako náklad, inak ich započítaš dvakrát.</p></div>
+
+<div class="card"><h2>Ľudia a pracovné náklady (interné)</h2>
+<div class="tp" style="margin-bottom:12px"><b>Kto bude na zákazke pracovať?</b> <span class="note">(zaklikni jednu možnosť alebo obe)</span>
+<div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:8px"><label style="display:flex;gap:7px;align-items:center;margin:0;font-size:14px;color:var(--tx)"><input type="checkbox" id="wk-emp"> Zamestnanci (mzda + odvody)</label><label style="display:flex;gap:7px;align-items:center;margin:0;font-size:14px;color:var(--tx)"><input type="checkbox" id="wk-szco"> Živnostníci / subdodávatelia (faktúry)</label></div>
+<div class="note" id="wk-note" style="margin-top:6px"></div></div>
+<div class="f"><div><label>Výkon tímu (m²/deň)</label><input type="number" step="any" data-p="prod"></div><div><label>Hodín za deň</label><input type="number" step="any" data-p="hpd"></div><div><label>Počet dní (prázdne = automaticky)</label><input type="number" step="0.5" data-p="days"></div><div><label>Odvody zamestnávateľa (%)</label><input type="number" step="0.1" data-p="soc"></div><div><label>Náklad na prácu v zisku</label><select data-p="lc"><option value="crew">Reálne náklady tímu (odporúčané)</option><option value="items">Ceny z tabuľky Práca</option></select></div></div>
+<div id="sec-emp"><h2 style="margin-top:14px">Tím – zamestnanci</h2><div class="tw"><table id="t-crew"></table></div><button id="b-addc" style="margin-top:8px">+ Pridať zamestnanca</button></div>
+<div id="sec-szco"><h2 style="margin-top:14px">Živnostníci / subdodávatelia (SZČO)</h2><div class="tw"><table id="t-szco" style="min-width:760px"></table></div><button id="b-addsz" style="margin-top:8px">+ Pridať živnostníka</button>
+<div class="f" style="margin-top:12px">
+<div><label>Odpočítavam DPH na vstupe</label><select data-p="vatded"><option value="1">Áno – som platiteľ DPH</option><option value="0">Nie – DPH od SZČO je pre mňa náklad</option></select></div>
+<div><label>Stravné, ubytovanie, vozidlo platím aj im</label><select data-p="szx"><option value="0">Nie – majú to v sadzbe</option><option value="1">Áno – počítať aj za nich</option></select></div>
+<div><label>Rezerva na reklamácie a opravy (% z faktúr SZČO)</label><input type="number" step="0.1" data-p="szres"></div>
+<div><label>Zádržné (% z faktúr SZČO)</label><input type="number" step="0.1" data-p="sret"></div></div>
+<p class="note">Živnostník fakturuje sám a odvody si platí sám, preto sa k jeho cene neprirátavajú odvody zamestnávateľa. Spôsob účtovania: €/hod a €/deň sa násobí počtom ľudí a dňami zákazky; €/m², €/m obvodu a €/vpust sa násobí množstvom z kalkulácie; pevná cena je suma za celú zákazku (× počet). Podiel % je časť hodín, plochy alebo obvodu, ktorú daný živnostník robí. Sadzby zadávajte bez DPH, zaškrtnite „Platiteľ DPH“ ak vám fakturuje s DPH. Rezerva sa počíta do nákladov, zádržné je len informácia o cash-flow (zadržíte ho do konca záruky) a do nákladov sa nepočíta.</p>
+<details><summary>Čo si pri živnostníkoch overiť a dohodnúť</summary><ul class="note"><li>Platné živnostenské oprávnenie na príslušné stavebné / izolatérske práce, IČO, pri platiteľovi DPH aj IČ DPH (over v registri).</li><li>Písomná zmluva o dielo / o subdodávke: rozsah prác, cena a spôsob fakturácie, termín, záruka, zodpovednosť za škodu a zmluvná pokuta.</li><li>Poistenie zodpovednosti za škodu živnostníka (alebo vaše poistenie, ktoré ho kryje).</li><li>BOZP: školenie, práca vo výškach, osobné ochranné pomôcky a zabezpečenie proti pádu.</li><li>Fakturácia: pri prenesení daňovej povinnosti musí byť faktúra bez DPH s príslušným odkazom, inak faktúra s DPH. Overte so svojím účtovníkom.</li><li>Ak živnostník pracuje len pre vás, na vašom náradí a podľa vašich pokynov, hrozí posúdenie ako skrytá závislá práca. Poraďte sa s účtovníkom alebo právnikom.</li><li>Odovzdávací protokol a preberanie jeho prác, aby ste mohli uplatniť zádržné alebo reklamáciu.</li></ul></details></div>
+<h2 style="margin-top:14px">Ostatné osobné náklady</h2><div class="tw"><table id="t-extra"></table></div><button id="b-addx" style="margin-top:8px">+ Pridať náklad</button>
+<div id="crewsum" style="margin-top:12px"></div><p class="note">Sadzby a odvody sú orientačné, prepíšte ich podľa vašej reality (hrubá mzda, SZČO, brigádnici, subdodávatelia bez odvodov). Cena práce pre zákazníka sa tvorí v tabuľke Práca, tu sa počíta len váš skutočný náklad a zisk z práce. Ak zaklikneš zamestnancov aj živnostníkov, ich náklady sa sčítajú – podiel práce preto rozdeľ cez stĺpec „Čas na stavbe %“ a „Podiel %“, aby sa tá istá práca nepočítala dvakrát. Tieto údaje sa v ponuke nezobrazujú.</p></div>
+<div class="card"><h2>Finančný rozbor</h2><div class="tw"><table id="fin" style="min-width:980px"></table></div><div id="fin2" style="margin-top:12px"></div><p class="note">Zľava sa rozpočítava pomerne na materiál, prácu a ostatné. Marža = zisk / tržba, prirážka = zisk / náklady. Réžia sa počíta z tržby bez DPH.</p></div>
+<div class="card"><h2>Odporúčania a kontrola ceny</h2><div class="f"><div><label>Cieľová marža po réžii (%)</label><input type="number" step="0.5" data-p="tgt"></div><div><label>Referenčná cena od (€/m² bez DPH)</label><input type="number" data-p="rlo"></div><div><label>Referenčná cena do (€/m² bez DPH)</label><input type="number" data-p="rhi"></div></div><div id="tips" style="margin-top:12px"></div>
+<details><summary>Porovnanie jednotkových cien z verejných zákaziek SR (bez DPH, orientačne)</summary><ul class="note"><li>PVC-P fólia 1,5 mm, dodávka: cca 6,5–12 €/m²</li><li>Kladenie PVC fólie s mechanickým kotvením a zváraním spojov: cca 7–12 €/m²</li><li>Geotextília, dodávka: cca 0,7–1,9 €/m², položenie cca 0,6–0,8 €/m²</li><li>Montáž tepelnej izolácie plochej strechy lepením: cca 5–10 €/m²</li><li>Osadenie hotovej strešnej vpuste: cca 8 €/ks</li></ul><p class="note">Ceny pochádzajú z rôznych rokov a zákaziek, slúžia len na hrubé porovnanie vašich jednotkových cien. Referenčné pásmo v €/m² je môj odhad pre kompletnú skladbu s izoláciou, upravte ho podľa regiónu a skladby.</p></details></div>
+<div class="card"><h2>Rozsah, termíny a záruka</h2><div class="f"><div><label>Termín začatia</label><input data-m="start" placeholder="napr. máj 2027"></div><div><label>Doba realizácie</label><input data-m="dur" placeholder="napr. 5 pracovných dní"></div><div><label>Záruka</label><input data-m="warranty"></div></div><div style="margin-top:10px"><label>Rozsah prác a technické riešenie (zobrazí sa v ponuke)</label><textarea data-m="scope" rows="3" placeholder="napr. Odstránenie pôvodnej krytiny, parozábrana, PIR 160 mm, PVC fólia 1,5 mm mechanicky kotvená, atika, vpusty."></textarea></div><div style="margin-top:10px"><label>Cena nezahŕňa</label><textarea data-m="excl" rows="2"></textarea></div></div>
+<div class="card"><h2>Fotky z obhliadky</h2><input type="file" id="phin" accept="image/*" multiple><div id="phl" class="phg" style="margin-top:10px"></div><p class="note">Fotky sa automaticky zmenšia a uložia v tomto prehliadači. V ponuke sa zobrazia ako fotodokumentácia pôvodného stavu – pôsobí to profesionálne a slúžia aj ako doklad pri prípadnom spore. Ku každej pridaj krátky popis (napr. „Zatekanie pri vpuste“).</p></div>
+<div class="card"><h2>Poznámky a podmienky v ponuke</h2><textarea data-m="terms" rows="4"></textarea></div>
+<div class="card"><h2>Údaje dodávateľa</h2><div class="f">
+<div><label>Firma</label><input data-c="name"></div><div><label>IČO / DIČ / IČ DPH</label><input data-c="ids"></div>
+<div><label>Adresa</label><input data-c="addr"></div><div><label>Telefón / e-mail</label><input data-c="contact"></div>
+<div><label>IBAN</label><input data-c="iban"></div>
+<div><label>Logo do ponuky</label><input type="file" id="logo" accept="image/*"></div><div style="align-self:end"><button id="b-logo-x">Odstrániť logo</button></div></div></div>
+</div>
+
+<div class="sum"><div class="card"><h2>Súhrn</h2><div id="sum"></div>
+<div class="btns" style="margin-top:12px"><button class="p" id="b-gen">Generovať ponuku</button><button id="b-save">Uložiť</button><button id="b-new">Nová</button></div>
+<div class="btns" style="margin-top:6px"><button id="b-reset">Predvolené položky</button><button id="b-theme">🌓</button></div>
+<p class="note" id="msg"></p></div></div>
+</div></div>
+
+<div id="v-quote" class="hide">
+<div class="card noprint"><div class="f">
+<div><label>Zobrazenie v ponuke</label><select id="qmode"><option value="det">Detailný rozpis položiek</option><option value="grp">Súhrn: materiál a práca</option><option value="one">Jedna celková cena</option></select></div>
+<div><label>Zobraziť jednotkové ceny</label><select id="qunit"><option value="1">Áno</option><option value="0">Nie</option></select></div><div><label>Fotky z obhliadky v ponuke</label><select id="qph"><option value="1">Áno</option><option value="0">Nie</option></select></div></div>
+<div class="btns" style="margin-top:10px"><button class="p" onclick="window.print()">Tlačiť / uložiť ako PDF</button><button id="b-back">← Späť na kalkuláciu</button></div><p class="note">Texty v ponuke (názvy položiek, zákazník, rozsah prác, podmienky, termíny…) upravíš priamo kliknutím do nich. Úpravy sa zapíšu aj do kalkulácie. Čísla a ceny sa počítajú z kalkulácie, tie zmeň tam.</p></div>
+<div class="card noprint"><h2>E-mail k ponuke</h2><div><label>Predmet</label><input id="msub"></div><div style="margin-top:8px"><label>Text e-mailu (úpravy tu platia len pre túto správu)</label><textarea id="mbody" rows="13"></textarea></div>
+<div class="btns" style="margin-top:8px;align-items:center"><button class="p" id="b-mcopy">📋 Kopírovať predmet a text</button><button id="b-mopen">✉️ Otvoriť v e-mailovom programe</button><button id="b-mregen">↻ Vygenerovať znova</button><span class="note" id="mmsg"></span></div>
+<p class="note">PDF ponuky (Tlačiť / uložiť ako PDF) priložíš k e-mailu ručne – e-mailové programy nedovolia prílohu pridať automaticky.</p>
+<details><summary>Upraviť šablónu e-mailu (uloží sa natrvalo)</summary><div style="margin-top:8px"><label>Predmet šablóny</label><input data-c="mailsub"></div><div style="margin-top:8px"><label>Text šablóny</label><textarea data-c="mailtpl" rows="14"></textarea></div><p class="note">Značky: {zakaznik} {cislo} {predmet} {objekt} {plocha} {cena} {platnost} {zaloha} {termin} {doba} {zaruka} {firma} {kontakt}. Riadok, v ktorom by značka ostala prázdna, sa vynechá.</p><button id="b-mreset">Obnoviť predvolenú šablónu</button></details></div>
+<div id="qwarn" class="noprint"></div><div class="q" id="quote"></div></div>
+
+<div id="v-saved" class="hide saved"><div class="card"><h2>Uložené ponuky</h2><div id="list"></div>
+<div class="btns" style="margin-top:12px"><button id="b-exp">Export (JSON)</button><button id="b-imp">Import (JSON)</button><input type="file" id="file" accept=".json" class="hide"></div>
+<p class="note">Ponuky sa ukladajú v tomto prehliadači. Pre zálohu alebo prenos na iné zariadenie použite export (obsahuje aj vlastné skladby a údaje firmy).</p></div></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const eur=n=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(n||0);
+const nf=n=>new Intl.NumberFormat('sk-SK',{maximumFractionDigits:2}).format(n||0);
+const R2=x=>Math.round((x+1e-9)*100)/100;const N=v=>parseFloat(String(v).replace(',','.'))||0;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const CE=(()=>{try{const d=document.createElement('div');d.contentEditable='plaintext-only';return d.contentEditable==='plaintext-only'?'plaintext-only':'true'}catch(e){return'true'}})();
+function ED(attr,v,ph,tag,st){tag=tag||'span';return `<${tag} class="ed" contenteditable="${CE}" ${attr} data-ph="${esc(ph||'')}"${st?` style="${st}"`:''}>${esc(v)}</${tag}>`}
+let qedit=false;
+function autosize(el){(el?[el]:[...document.querySelectorAll('textarea.nm')]).forEach(a=>{if(!a.offsetWidth)return;a.style.height='auto';a.style.height=Math.max(36,a.scrollHeight+2)+'px'})}
+const ST={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const MODES={area:'na m² plochy',perim:'na m obvodu',outlet:'na vpust',fixed:'pevné množstvo'};
+const TERMS='Cena zahŕňa dodávku materiálu a vykonanie prác uvedených v ponuke. Termín realizácie podľa dohody, závisí od poveternostných podmienok. Splatnosť faktúry 14 dní. Zmeny rozsahu prác sa fakturujú podľa skutočnosti.';
+const defItems=()=>({
+mat:[["Penetračný asfaltový náter (pod lepenú parozábranu)", "l", "area", 0.3, 3.5, false, "1 · Príprava podkladu"], ["Opravná / vyrovnávacia malta podkladu", "kg", "area", 0.5, 0.6, false, "1 · Príprava podkladu"], ["Parozábrana (asfaltový pás)", "m²", "area", 1.1, 4.2, true, "2 · Parozábrana"], ["Parozábrana PE fólia 0,2 mm (alternatíva)", "m²", "area", 1.15, 0.9, false, "2 · Parozábrana"], ["Tesniaca páska na spoje parozábrany", "m", "area", 0.6, 0.35, false, "2 · Parozábrana"], ["Tepelná izolácia PIR/EPS 160 mm", "m²", "area", 1, 16.5, true, "3 · Tepelná izolácia a spádovanie"], ["Tepelná izolácia 2. vrstva EPS 100 S, 100 mm", "m²", "area", 1, 7.5, false, "3 · Tepelná izolácia a spádovanie"], ["Spádové klíny EPS (spád k vpustom)", "m²", "area", 1, 12, false, "3 · Tepelná izolácia a spádovanie"], ["Prechodové / kútové klíny pri atike", "m", "perim", 1.05, 2.5, false, "3 · Tepelná izolácia a spádovanie"], ["Nehorľavá izolácia MW (požiarne pásy, okolie komínov)", "m²", "area", 0.05, 28, false, "3 · Tepelná izolácia a spádovanie"], ["Separačná geotextília 300 g", "m²", "area", 1, 1.3, true, "4 · Separácia a hydroizolácia"], ["Hydroizolačná fólia PVC-P 1,5 mm", "m²", "area", 1.15, 9.8, true, "4 · Separácia a hydroizolácia"], ["Detailová fólia PVC nevystužená (rohy, prestupy)", "m²", "perim", 0.3, 14, false, "4 · Separácia a hydroizolácia"], ["Mechanické kotvenie (teleskop + skrutka)", "ks", "area", 4, 0.45, true, "5 · Kotvenie, lepenie a spoje"], ["Zosilnené kotvenie v okrajových a rohových zónach", "ks", "perim", 4, 0.45, false, "5 · Kotvenie, lepenie a spoje"], ["Lepidlo / tmel / príslušenstvo", "súbor", "fixed", 1, 60, true, "5 · Kotvenie, lepenie a spoje"], ["Kontaktné lepidlo na PVC (atika, detaily)", "l", "perim", 0.15, 11, false, "5 · Kotvenie, lepenie a spoje"], ["Tekutá PVC na zakončenie spojov", "ks", "fixed", 1, 22, false, "5 · Kotvenie, lepenie a spoje"], ["Čistič na PVC fóliu", "l", "fixed", 1, 15, false, "5 · Kotvenie, lepenie a spoje"], ["Atikový profil / okapnica", "m", "perim", 1.05, 4.5, true, "6 · Atika a klampiarske prvky"], ["Poplastovaný plech – kútové a ukončovacie lišty", "m", "perim", 1.05, 8.5, false, "6 · Atika a klampiarske prvky"], ["Oplechovanie atiky (rš 500 mm)", "m", "perim", 1.05, 14, false, "6 · Atika a klampiarske prvky"], ["Drevený hranol / OSB pod oplechovanie atiky", "m", "perim", 1, 4.5, false, "6 · Atika a klampiarske prvky"], ["Kotvy a skrutky pre lišty a oplechovanie", "ks", "perim", 4, 0.15, false, "6 · Atika a klampiarske prvky"], ["Tesniaci tmel PU / MS polymér (kartuša)", "ks", "perim", 0.1, 7, false, "6 · Atika a klampiarske prvky"], ["Strešný vpust", "ks", "outlet", 1, 38, true, "7 · Odvodnenie"], ["Nadstavec vpustu (pri hrubej izolácii)", "ks", "outlet", 1, 28, false, "7 · Odvodnenie"], ["Lapač nečistôt / košík vpustu", "ks", "outlet", 1, 9, false, "7 · Odvodnenie"], ["Bezpečnostný prepad / chrlič v atike", "ks", "fixed", 2, 35, false, "7 · Odvodnenie"], ["Odvetrávací komínok strechy", "ks", "area", 0.02, 30, false, "8 · Prestupy a detaily"], ["Manžeta na prestup potrubia (PVC tvarovka)", "ks", "fixed", 3, 12, false, "8 · Prestupy a detaily"], ["Vnútorné a vonkajšie rohy PVC (tvarovky)", "ks", "fixed", 8, 2.5, false, "8 · Prestupy a detaily"], ["Pochôdzne pásy PVC (k zariadeniam)", "m", "fixed", 10, 9, false, "9 · Pochôdznosť a bezpečnosť"], ["Ochranná geotextília 500 g (pod zaťaženie / zariadenia)", "m²", "area", 1, 1.9, false, "9 · Pochôdznosť a bezpečnosť"], ["Trvalý kotviaci bod proti pádu", "ks", "fixed", 1, 120, false, "9 · Pochôdznosť a bezpečnosť"]],
+lab:[["Demontáž pôvodnej krytiny (ak treba)", "m²", "area", 1, 3.5, false, "1 · Demontáž a príprava"], ["Demontáž pôvodnej tepelnej izolácie", "m²", "area", 1, 2.5, false, "1 · Demontáž a príprava"], ["Demontáž pôvodného oplechovania atiky", "m", "perim", 1, 2, false, "1 · Demontáž a príprava"], ["Príprava podkladu, očistenie", "m²", "area", 1, 1.5, true, "1 · Demontáž a príprava"], ["Penetrácia podkladu", "m²", "area", 1, 0.8, false, "1 · Demontáž a príprava"], ["Lokálne opravy podkladu", "m²", "area", 0.1, 15, false, "1 · Demontáž a príprava"], ["Pokládka parozábrany a izolácie", "m²", "area", 1, 4, true, "2 · Skladba strechy"], ["Pokládka 2. vrstvy tepelnej izolácie", "m²", "area", 1, 2, false, "2 · Skladba strechy"], ["Osadenie spádových klínov", "m²", "area", 1, 2.5, false, "2 · Skladba strechy"], ["Pokládka separačnej geotextílie", "m²", "area", 1, 0.7, false, "2 · Skladba strechy"], ["Pokládka hydroizolácie", "m²", "area", 1, 6.5, true, "2 · Skladba strechy"], ["Zosilnené kotvenie okrajových a rohových zón", "m", "perim", 1, 1.5, false, "2 · Skladba strechy"], ["Spracovanie atiky a detailov", "m", "perim", 1, 9, true, "3 · Detaily a doplnky"], ["Osadenie vpustov", "ks", "outlet", 1, 25, true, "3 · Detaily a doplnky"], ["Montáž oplechovania atiky", "m", "perim", 1, 8, false, "3 · Detaily a doplnky"], ["Osadenie nadstavcov vpustov, prepadov a chrličov", "ks", "fixed", 2, 30, false, "3 · Detaily a doplnky"], ["Spracovanie prestupov (potrubia, komíny, VZT)", "ks", "fixed", 3, 25, false, "3 · Detaily a doplnky"], ["Osadenie odvetrávacích komínkov", "ks", "area", 0.02, 20, false, "3 · Detaily a doplnky"], ["Montáž pochôdznych pásov", "m", "fixed", 10, 4, false, "3 · Detaily a doplnky"], ["Montáž trvalých kotviacich bodov", "ks", "fixed", 1, 60, false, "3 · Detaily a doplnky"], ["Kontrola zvarov PVC (skúška spojov ihlou)", "m²", "area", 1, 0.3, false, "4 · Kontrola a odovzdanie"], ["Skúška vodotesnosti zaplavením", "súbor", "fixed", 1, 120, false, "4 · Kontrola a odovzdanie"], ["Upratanie, fotodokumentácia, odovzdanie", "súbor", "fixed", 1, 60, false, "4 · Kontrola a odovzdanie"]],
+oth:[["Doprava materiálu", "súbor", "fixed", 1, 120, true, "1 · Doprava a manipulácia"], ["Žeriav / vyťahovanie materiálu", "súbor", "fixed", 1, 200, false, "1 · Doprava a manipulácia"], ["Stavebný výťah / plošina (prenájom)", "deň", "fixed", 2, 90, false, "1 · Doprava a manipulácia"], ["Zabezpečenie proti pádu / lešenie (BOZP)", "súbor", "fixed", 1, 250, false, "2 · Bezpečnosť a zariadenie staveniska"], ["Dočasné zakrytie strechy pri daždi (plachty)", "súbor", "fixed", 1, 60, false, "2 · Bezpečnosť a zariadenie staveniska"], ["Zariadenie staveniska (WC, sklad, oplotenie)", "súbor", "fixed", 1, 80, false, "2 · Bezpečnosť a zariadenie staveniska"], ["Záber verejného priestranstva / povolenie", "súbor", "fixed", 1, 50, false, "2 · Bezpečnosť a zariadenie staveniska"], ["Odvoz a likvidácia odpadu", "súbor", "fixed", 1, 80, true, "3 · Odpad a likvidácia"], ["Kontajner na odpad (7 m³)", "ks", "fixed", 1, 220, false, "3 · Odpad a likvidácia"], ["Likvidácia nebezpečného odpadu (dechtové pásy)", "t", "fixed", 1, 180, false, "3 · Odpad a likvidácia"], ["Obhliadka a zameranie strechy", "súbor", "fixed", 1, 50, false, "4 · Obhliadka, dokumentácia a revízie"], ["Sondy do pôvodnej skladby", "súbor", "fixed", 1, 100, false, "4 · Obhliadka, dokumentácia a revízie"], ["Kotevný plán (výpočet kotvenia na vietor)", "súbor", "fixed", 1, 80, false, "4 · Obhliadka, dokumentácia a revízie"], ["Demontáž a spätná montáž bleskozvodu", "m", "perim", 1, 6, false, "4 · Obhliadka, dokumentácia a revízie"], ["Revízia bleskozvodu", "súbor", "fixed", 1, 120, false, "4 · Obhliadka, dokumentácia a revízie"]]}
+);
+function mk(a){return a.map(r=>({id:uid(),name:r[0],unit:r[1],mode:r[2],qty:r[3],price:r[4],on:r[5]!==false,group:r[6]||'',mk:r[7]==null?'':r[7]}))}
+function blank(){const d=defItems();return{id:uid(),meta:{number:nextNo(),date:new Date().toISOString().slice(0,10),valid:30,client:'',phone:'',email:'',object:'',terms:TERMS},
+p:{area:100,perim:40,outlets:2,mm:15,ml:20,waste:8,disc:0,vat:23},mat:mk(d.mat),lab:mk(d.lab),oth:mk(d.oth)}}
+function nextNo(){const c=(ST.get('rk_counter',0))+1;return 'CP-'+new Date().getFullYear()+'-'+String(c).padStart(3,'0')}
+let S=ST.get('rk_draft',null)||blank();
+let C=ST.get('rk_company',{name:'',ids:'',addr:'',contact:'',iban:''});
+const KIND={mat:'Materiál',lab:'Práca',oth:'Ostatné'};
+const MAILSUB='Cenová ponuka {cislo} – realizácia plochej strechy, {objekt}';
+const MAILTPL=`Dobrý deň,
+
+ďakujeme za Váš záujem. V prílohe Vám posielame cenovú ponuku č. {cislo} na {predmet} (plocha {plocha} m²).
+
+Celková cena: {cena}
+Platnosť ponuky: do {platnost}
+Záloha pri objednávke: {zaloha}
+Predpokladaný termín začatia: {termin}
+Doba realizácie: {doba}
+Záruka: {zaruka}
+
+Cena zahŕňa dodávku materiálu aj kompletné práce podľa priloženej ponuky. Ak budete chcieť upraviť rozsah alebo prejsť ponuku osobne, pokojne sa ozvite – radi ju prispôsobíme.
+
+S pozdravom
+{firma}
+{kontakt}`;
+if(!C.mailtpl)C.mailtpl=MAILTPL;if(!C.mailsub)C.mailsub=MAILSUB;
+const multi=()=>S.parts.length>1;
+const partOf=it=>S.parts.find(x=>x.id===it.part)||S.parts[0];
+const pid=it=>partOf(it).id;
+const tgt=()=>{const v=$('#ptarget')&&$('#ptarget').value;return S.parts.some(x=>x.id===v)?v:S.parts[0].id};
+const tgtName=()=>S.parts.find(x=>x.id===tgt()).name||'časť';
+function syncParts(){const p=S.p;p.area=0;p.perim=0;p.outlets=0;S.parts.forEach(x=>{p.area+=N(x.area);p.perim+=N(x.perim);p.outlets+=N(x.outlets)});p.area=R2(p.area);p.perim=R2(p.perim)}
+const coefPct=()=>(S.p.coefs||[]).filter(c=>c.on).reduce((a,c)=>a+N(c.pct),0);
+function defCoefs(){return[['Výška budovy nad 3 podlažia',10],['Zlý prístup, ručné vynášanie materiálu',15],['Zimné obdobie (november – marec)',15],['Práca za prevádzky budovy',10],['Veľa detailov a prestupov',10],['Práca vo víkend / v noci',25]].map(([name,pct])=>({id:uid(),name,pct,on:false}))}
+
+function qtyOf(it,k){const p=S.p,pt=partOf(it);let q=N(it.qty);
+ if(it.mode==='area'){q*=N(pt.area);if(k==='mat')q*=1+N(p.waste)/100}
+ else if(it.mode==='perim')q*=N(pt.perim);else if(it.mode==='outlet')q*=N(pt.outlets);
+ return Math.round(q*100)/100}
+function calc(){syncParts();const p=S.p,r={};r.kp=coefPct();r.kf=1+r.kp/100;
+ const mg=k=>(1+N(k==='mat'?p.mm:k==='lab'?p.ml:p.mo)/100)*(k==='lab'?r.kf:1);
+ let sub=0;r.parts={};S.parts.forEach(x=>r.parts[x.id]={mat:0,lab:0,oth:0,sum:0});
+ for(const k of ['mat','lab','oth']){let cost=0,sl=0;S[k].forEach(it=>{it.q=it.on===false?0:qtyOf(it,k);it.cost=it.q*N(it.price);const hm=it.mk!==''&&it.mk!=null&&!isNaN(parseFloat(String(it.mk).replace(',','.')));it.mkOn=hm;it.us=R2(N(it.price)*(hm?(1+N(it.mk)/100)*(k==='lab'?r.kf:1):mg(k)));it.sell=R2(it.q*it.us);cost+=it.cost;sl+=it.sell;const rp=r.parts[pid(it)];rp[k]+=it.sell;rp.sum+=it.sell});
+  r[k+'c']=cost;r[k]=sl;sub+=sl}
+ r.sub=sub;r.disc=R2(sub*N(p.disc)/100);r.base=sub-r.disc;r.vat=p.rc==='1'?0:R2(r.base*N(p.vat)/100);r.total=r.base+r.vat;r.dep=R2(r.total*N(p.dep)/100);
+ const cw=crewCalc();r.crew=cw;r.lcost=p.lc==='items'?r.labc:cw.total;r.cost=r.matc+r.lcost+r.othc;r.ovh=r.base*N(p.ovh)/100;r.profit=r.base-r.cost-r.ovh;r.pm2=N(p.area)?r.total/N(p.area):0;return r}
+
+function head(k){return '<tr class="thr"><th style="width:34px">✓</th><th>Názov</th><th style="width:64px">Jedn.</th><th style="width:140px">Výpočet</th><th style="width:84px">Norma / množ.</th><th style="width:92px">Cena/jedn. €</th><th style="width:88px">Prirážka %</th><th class="r" style="width:100px">Množstvo</th><th class="r" style="width:112px">Náklad €</th><th class="r" style="width:112px">Predaj €</th><th style="width:40px"></th></tr>'}
+let HIDE=ST.get('rk_hide',{});
+function itemRow(k,it){return `<tr data-k="${k}" data-id="${it.id}" class="${it.on===false?'off':''}">
+<td><input type="checkbox" data-f="on"${it.on===false?'':' checked'}></td><td><textarea class="nm" rows="1" data-f="name">${esc(it.name)}</textarea></td><td data-l="Jedn."><input data-f="unit" value="${esc(it.unit)}"></td>
+<td data-l="Výpočet"><select data-f="mode">${Object.entries(MODES).map(([v,t])=>`<option value="${v}"${v===it.mode?' selected':''}>${t}</option>`).join('')}</select></td>
+<td data-l="Norma / množ."><input type="number" step="any" data-f="qty" value="${it.qty}"></td><td data-l="Cena/jedn. €"><input type="number" step="any" data-f="price" value="${it.price}"></td><td data-l="Prirážka %"><input type="number" step="any" data-f="mk" value="${it.mk??''}" title="Prázdne = všeobecná prirážka"></td>
+<td class="r" data-l="Množstvo" data-o="q"></td><td class="r" data-l="Náklad €" data-o="s"></td><td class="r" data-l="Predaj €" data-o="p"></td><td><button class="x" data-del="1" title="Odstrániť">✕</button></td></tr>`}
+function renderTables(){for(const k of ['mat','lab','oth']){let h=head();
+ const parts=multi()?S.parts:[S.parts[0]];
+ parts.forEach(pt=>{const its=S[k].filter(i=>(multi()?pid(i)===pt.id:true));const vis=its.filter(it=>!(HIDE[k]&&it.on===false));const hasG=its.some(i=>i.group);let lg=null;
+  if(multi())h+=`<tr class="ph"><td colspan="11">🏠 ${esc(pt.name||'Časť')} · ${nf(N(pt.area))} m²<button class="x" data-add="${k}" data-part="${pt.id}">+ pridať sem</button></td></tr>`;
+  vis.forEach(it=>{if(hasG&&(it.group||'')!==lg){lg=it.group||'';h+=`<tr class="gh"><td colspan="11">${esc(lg||'Vlastné položky')}</td></tr>`}h+=itemRow(k,it)})});
+ $('#t-'+k).innerHTML=h}
+ for(const k of ['mat','lab','oth']){const hb=$('#b-hide-'+k);if(hb){const off=S[k].filter(i=>i.on===false).length;hb.textContent=HIDE[k]?`Zobraziť všetky (+${off} sivých)`:'Skryť nepoužité (sivé)';hb.disabled=!off&&!HIDE[k]}}}
+function renderPartSel(){['#ptarget','#pdims'].forEach(q=>{const e=$(q);if(!e)return;const v=e.value;e.innerHTML=S.parts.map(x=>`<option value="${x.id}">${esc(x.name||'Časť')}</option>`).join('');if(S.parts.some(x=>x.id===v))e.value=v});$$('.mp').forEach(e=>e.classList.toggle('hide',!multi()))}
+function renderParts(){$('#t-parts').innerHTML='<tr><th>Názov časti</th><th style="width:110px">Plocha m²</th><th style="width:110px">Obvod / atika m</th><th style="width:90px">Vpusty ks</th><th class="r" style="width:120px">Cena bez DPH</th><th style="width:36px"></th></tr>'+S.parts.map(x=>`<tr data-pid="${x.id}"><td><input data-pt="name" value="${esc(x.name)}"></td><td><input type="number" step="0.1" data-pt="area" value="${x.area}"></td><td><input type="number" step="0.1" data-pt="perim" value="${x.perim}"></td><td><input type="number" data-pt="outlets" value="${x.outlets}"></td><td class="r" data-o="ps"></td><td><button class="x" data-delpart="${x.id}" title="Zmazať časť"${multi()?'':' disabled'}>✕</button></td></tr>`).join('')+(multi()?'<tr id="ptot" style="font-weight:700"><td>Spolu</td><td data-o="ta"></td><td data-o="tp"></td><td data-o="to"></td><td class="r" data-o="ts"></td><td></td></tr>':'');renderPartSel()}
+function partsUI(r){S.parts.forEach(x=>{const c=$(`#t-parts tr[data-pid="${x.id}"] [data-o=ps]`);if(c)c.textContent=eur(r.parts[x.id].sum)});const t=$('#ptot');if(t){t.querySelector('[data-o=ta]').textContent=nf(S.p.area)+' m²';t.querySelector('[data-o=tp]').textContent=nf(S.p.perim)+' m';t.querySelector('[data-o=to]').textContent=nf(S.p.outlets)+' ks';t.querySelector('[data-o=ts]').textContent=eur(r.sub)}}
+function renderCoefs(){$('#t-cf').innerHTML='<tr><th style="width:34px">✓</th><th>Náročnosť</th><th style="width:100px">+ % k práci</th><th style="width:36px"></th></tr>'+S.p.coefs.map(c=>`<tr data-cid="${c.id}" class="${c.on?'':'off'}"><td><input type="checkbox" data-cf="on"${c.on?' checked':''}></td><td><input data-cf="name" value="${esc(c.name)}"></td><td><input type="number" step="1" data-cf="pct" value="${c.pct}"></td><td><button class="x" data-delcf="${c.id}" title="Odstrániť">✕</button></td></tr>`).join('');$('#cfprod').checked=S.p.cfprod!==false}
+function coefUI(r){const pr=N(S.p.prod);$('#cfsum').innerHTML=r.kp?`<div class="tp w">Náročnosť spolu <b>+${nf(r.kp)} %</b> k cene práce${S.p.cfprod!==false&&pr?` · výkon tímu ${nf(pr)} → ${nf(pr/r.kf)} m²/deň`:''}.</div>`:'<div class="tp">Žiadny koeficient nie je zaškrtnutý – práca sa počíta bez prirážky za náročnosť.</div>'}
+let dirty=false;
+function update(){const r=calc();dirty=true;
+ for(const k of ['mat','lab','oth'])S[k].forEach(it=>{const tr=$(`tr[data-id="${it.id}"]`);if(tr){const mi=tr.querySelector('[data-f=mk]');if(mi)mi.placeholder=nf(N(k==='mat'?S.p.mm:k==='lab'?S.p.ml:S.p.mo));setD(tr.querySelector('[data-o=q]'),nf(it.q)+' '+it.unit,'q|'+k+'|'+it.id);setD(tr.querySelector('[data-o=s]'),eur(it.cost),'s|'+k+'|'+it.id);setD(tr.querySelector('[data-o=p]'),eur(it.sell),'p|'+k+'|'+it.id)}});
+ const row=(a,b,c)=>`<div class="sr ${c||''}"><span>${a}</span><span>${b}</span></div>`;
+ $('#sum').innerHTML=row('Materiál (s prirážkou)',eur(r.mat))+row('Práca (s prirážkou'+(r.kp?' a náročnosťou +'+nf(r.kp)+' %':'')+')',eur(r.lab))+row('Ostatné (s prirážkou)',eur(r.oth))+row('Medzisúčet',eur(r.sub))+(r.disc?row('Zľava '+nf(S.p.disc)+' %','− '+eur(r.disc)):'')+row('Základ dane',eur(r.base))+row(S.p.rc==='1'?'DPH (prenesená daň. povinnosť)':'DPH '+nf(S.p.vat)+' %',eur(r.vat))+row('Cena celkom'+(S.p.rc==='1'?'':' s DPH'),eur(r.total),'t')+(N(S.p.dep)?row('Záloha '+nf(S.p.dep)+' %',eur(r.dep)):'')
+ +row('Vlastné náklady',eur(r.cost),'m')+row('Réžia '+nf(S.p.ovh)+' %',eur(r.ovh),'m')+row('Zisk po réžii (bez DPH)',eur(r.profit)+' ('+(r.base?nf(r.profit/r.base*100):0)+' %)','m')+row('Cena za m² s DPH',eur(r.pm2),'m');
+ partsUI(r);coefUI(r);crewUI(r);fin(r);tips(r);ST.set('rk_draft',S);if($('#v-quote').classList.contains('hide')===false)renderQuote()}
+function fillInputs(){$$('[data-m]').forEach(e=>e.value=S.meta[e.dataset.m]??'');$$('[data-p]').forEach(e=>e.value=S.p[e.dataset.p]);$$('[data-c]').forEach(e=>e.value=C[e.dataset.c]||'')}
+
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.m){S.meta[t.dataset.m]=t.value;update()}
+ else if(t.dataset.p){S.p[t.dataset.p]=t.value;update()}
+ else if(t.dataset.c){C[t.dataset.c]=t.value;ST.set('rk_company',C);if(/^mail/.test(t.dataset.c))renderMail(true)}
+ else if(t.dataset.pt){const pt=S.parts.find(x=>x.id===t.closest('tr').dataset.pid);pt[t.dataset.pt]=t.value;if(t.dataset.pt==='name'){renderPartSel();renderTables()}else if(multi())renderTables();update()}
+ else if(t.dataset.cf){const c=S.p.coefs.find(x=>x.id===t.closest('tr').dataset.cid);c[t.dataset.cf]=t.type==='checkbox'?t.checked:t.value;t.closest('tr').classList.toggle('off',!c.on);update()}
+ else if(t.dataset.phc!=null&&t.dataset.phc!==undefined&&t.dataset.phid){const ph=S.photos.find(x=>x.id===t.dataset.phid);if(ph){ph.cap=t.value;update()}}
+ else if(t.id==='cfprod'){S.p.cfprod=t.checked;update()}
+ else if(t.dataset.f){const tr=t.closest('tr'),it=S[tr.dataset.k].find(x=>x.id===tr.dataset.id);it[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;tr.classList.toggle('off',it.on===false);update()}});
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.add){const k=t.dataset.add;S[k].push({id:uid(),name:'Nová položka',unit:k==='mat'?'ks':'m²',mode:'area',qty:1,price:0,on:true,part:t.dataset.part||tgt()});renderTables();update()}
+ if(t.dataset.delpart&&multi()){const x=S.parts.find(y=>y.id===t.dataset.delpart);const n=['mat','lab','oth'].reduce((a,k)=>a+S[k].filter(i=>pid(i)===x.id).length,0);if(!confirm(`Zmazať časť „${x.name}“ aj s jej ${n} položkami?`))return;['mat','lab','oth'].forEach(k=>S[k]=S[k].filter(i=>pid(i)!==x.id));S.parts=S.parts.filter(y=>y.id!==x.id);renderAll();update()}
+ if(t.dataset.delcf){S.p.coefs=S.p.coefs.filter(c=>c.id!==t.dataset.delcf);renderCoefs();update()}
+ if(t.dataset.delph){delPhoto(t.dataset.delph)}
+ if(t.dataset.del){const tr=t.closest('tr');S[tr.dataset.k]=S[tr.dataset.k].filter(x=>x.id!==tr.dataset.id);renderTables();update()}});
+
+function view(v){['calc','quote','saved'].forEach(x=>{$('#v-'+x).classList.toggle('hide',x!==v);$('#n-'+x).classList.toggle('on',x===v)});
+ if(v==='calc'&&qedit){qedit=false;fillInputs();renderAll();update()}if(v==='quote')renderQuote();if(v==='saved')renderList();window.scrollTo(0,0);if(v==='calc')requestAnimationFrame(()=>autosize())}
+['calc','quote','saved'].forEach(v=>$('#n-'+v).onclick=()=>view(v));
+$('#b-gen').onclick=()=>view('quote');$('#b-back').onclick=()=>view('calc');
+$('#qmode').onchange=renderQuote;$('#qunit').onchange=renderQuote;$('#qph').onchange=renderQuote;
+
+function renderQuote(){const w=[];if(!C.name)w.push('názov dodávateľa');if(!S.meta.client)w.push('meno zákazníka');if(!N(S.p.area))w.push('plocha strechy');if(!C.iban)w.push('IBAN');if(S.p.rc==='1'&&!/SK\d{10}/i.test(S.meta.cids||''))w.push('IČ DPH zákazníka (pri prenesení daň. povinnosti je povinné)');if(S.p.rc==='1'&&!/SK\d{10}/i.test(C.ids||''))w.push('vaše IČ DPH');$('#qwarn').innerHTML=w.length?'<div class="tp w">Pred odoslaním doplňte: '+w.join(', ')+'.</div>':'';const r=calc(),m=S.meta,mode=$('#qmode').value,showU=$('#qunit').value==='1';
+ const d=m.date?new Date(m.date).toLocaleDateString('sk-SK'):'';
+ const until=m.date&&N(m.valid)?new Date(new Date(m.date).getTime()+N(m.valid)*864e5).toLocaleDateString('sk-SK'):'';
+ const lines=(k,pt)=>S[k].filter(i=>(i.q>0||i.sell>0)&&(!pt||pid(i)===pt)).map(i=>`<tr><td>${ED('data-ei="'+k+'|'+i.id+'"',i.name,'','div')}</td><td>${nf(i.q)} ${esc(i.unit)}</td>${showU?`<td style="text-align:right">${eur(i.us)}</td>`:''}<td style="text-align:right">${eur(i.sell)}</td></tr>`).join('');
+ const th=`<tr><th>Položka</th><th>Množstvo</th>${showU?'<th style="text-align:right">Cena/jedn.</th>':''}<th style="text-align:right">Spolu</th></tr>`;
+ let body='';
+ const cs=showU?4:3,cats=pt=>['mat','lab','oth'].map(k=>{const L=lines(k,pt);return L?`<tr><td colspan="${cs}"><b>${KIND[k]}</b></td></tr>`+L:''}).join('');
+ if(mode==='det')body=multi()?`<table>${th}${S.parts.map(x=>{const c=cats(x.id);return c?`<tr class="pt"><td colspan="${cs}">${ED('data-ep="'+x.id+'"',x.name)} – ${nf(N(x.area))} m²</td></tr>${c}<tr class="ps"><td colspan="${cs-1}">Spolu ${esc(x.name)}</td><td style="text-align:right">${eur(r.parts[x.id].sum)}</td></tr>`:''}).join('')}</table>`:`<table>${th}${cats()}</table>`;
+ else if(mode==='grp'&&multi())body=`<table><tr><th>Časť strechy</th><th style="text-align:right">Plocha</th><th style="text-align:right">Materiál</th><th style="text-align:right">Práca</th><th style="text-align:right">Ostatné</th><th style="text-align:right">Spolu bez DPH</th></tr>${S.parts.map(x=>{const q=r.parts[x.id];return `<tr><td>${ED('data-ep="'+x.id+'"',x.name)}</td><td style="text-align:right">${nf(N(x.area))} m²</td><td style="text-align:right">${eur(q.mat)}</td><td style="text-align:right">${eur(q.lab)}</td><td style="text-align:right">${eur(q.oth)}</td><td style="text-align:right">${eur(q.sum)}</td></tr>`}).join('')}</table>`;
+ else if(mode==='grp')body=`<table><tr><th>Položka</th><th style="text-align:right">Cena bez DPH</th></tr><tr><td>Materiál</td><td style="text-align:right">${eur(r.mat)}</td></tr><tr><td>Práca</td><td style="text-align:right">${eur(r.lab)}</td></tr>${r.oth?`<tr><td>Doprava a ostatné</td><td style="text-align:right">${eur(r.oth)}</td></tr>`:''}</table>`;
+ else body=`<table><tr><th>Predmet ponuky</th><th style="text-align:right">Cena bez DPH</th></tr><tr><td>Realizácia plochej strechy, plocha ${nf(S.p.area)} m²${multi()?' ('+S.parts.map(x=>esc(x.name)+' '+nf(N(x.area))+' m²').join(', ')+')':''}${m.object?' – '+esc(m.object):''}</td><td style="text-align:right">${eur(r.sub)}</td></tr></table>`;
+ $('#quote').innerHTML=`<div class="hd"><div><h2>Cenová ponuka ${ED('data-em="number"',m.number,'č.')}</h2><small>Dátum: ${d}${until?' · platná do: '+until:''}</small></div>
+ <div style="text-align:right">${C.logo?`<img class="lg" src="${C.logo}"><br>`:''}<b>${esc(C.name)}</b><br><small>${esc(C.addr)}<br>${esc(C.ids)}<br>${esc(C.contact)}</small></div></div>
+ <div style="margin-bottom:14px"><small>Zákazník</small>${ED('data-em="client"',m.client,'Meno zákazníka','div','font-weight:700')}${ED('data-em="caddr"',m.caddr,'Adresa zákazníka','div')}${ED('data-em="cids"',m.cids,'IČO / DIČ','div')}${ED('data-em="phone"',m.phone,'Telefón')} ${ED('data-em="email"',m.email,'E-mail')}<br><small>Predmet: realizácia plochej strechy${m.object?', '+esc(m.object):''} · plocha ${nf(S.p.area)} m²</small></div>
+ <div class="bl" style="margin:8px 0"><small><b>Rozsah prác a technické riešenie:</b></small>${ED('data-em="scope"',m.scope,'Klikni a napíš rozsah prác a technické riešenie…','div')}</div>${body}<div class="tt"><div><span>Cena bez DPH</span><span>${eur(r.sub)}</span></div>${r.disc?`<div><span>Zľava ${nf(S.p.disc)} %</span><span>− ${eur(r.disc)}</span></div><div><span>Základ dane</span><span>${eur(r.base)}</span></div>`:''}
+ <div><span>${S.p.rc==='1'?'DPH – prenesená daňová povinnosť':'DPH '+nf(S.p.vat)+' %'}</span><span>${eur(r.vat)}</span></div><div class="g"><span>Celkom${S.p.rc==='1'?'':' s DPH'}</span><span>${eur(r.total)}</span></div>${N(S.p.dep)?`<div><span>Záloha ${nf(S.p.dep)} %</span><span>${eur(r.dep)}</span></div>`:''}</div>${S.p.rc==='1'?'<p><small>Prenesenie daňovej povinnosti podľa § 69 ods. 12 písm. j) zákona č. 222/2004 Z. z. o DPH – daň odvedie odberateľ.</small></p>':''}
+ <div style="margin-top:18px">${[['Termín začatia','start'],['Doba realizácie','dur'],['Záruka','warranty']].map(x=>`<div class="bl"><small><b>${x[0]}:</b></small> ${ED('data-em="'+x[1]+'"',m[x[1]],'doplň…')}</div>`).join('')}${until?`<div><small><b>Platnosť ponuky:</b> do ${until}</small></div>`:''}<div class="bl" style="margin-top:6px"><small><b>Cena nezahŕňa:</b></small>${ED('data-em="excl"',m.excl,'Čo cena nezahŕňa…','div')}</div></div><div class="bl" style="margin-top:14px"><small><b>Podmienky:</b></small>${ED('data-em="terms"',m.terms,'Podmienky ponuky…','div')}</div>${C.iban?`<p><small>IBAN: ${esc(C.iban)}</small></p>`:''}${phQuote()}<div style="display:flex;justify-content:space-between;gap:20px;margin-top:44px;page-break-inside:avoid"><small>Za dodávateľa<br><br>____________________</small><small>Za objednávateľa (súhlas s ponukou)<br><br>____________________</small></div>`;renderMail()}
+
+function saveQ(){const list=ST.get('rk_quotes',[]);const i=list.findIndex(x=>x.id===S.id);
+ const rec={id:S.id,name:(S.meta.number||'')+' – '+(S.meta.client||'bez mena'),total:calc().total,saved:new Date().toISOString(),data:S};
+ if(i>=0)list[i]=rec;else{list.push(rec);const c=ST.get('rk_counter',0);const m=/(\d+)$/.exec(S.meta.number||'');ST.set('rk_counter',Math.max(c,m?parseInt(m[1],10):c+1))}
+ const ok=ST.set('rk_quotes',list);if(ok)dirty=false;msg(ok?'Uložené ✓':'Ukladanie sa nepodarilo (úložisko nie je dostupné). Použite export.')}
+function norm(){S.meta.status=S.meta.status||'Koncept';if(S.p.dep==null)S.p.dep=30;if(S.p.rc==null)S.p.rc='0';if(S.p.ovh==null)S.p.ovh=0;if(S.p.tgt==null)S.p.tgt=20;if(S.p.rlo==null)S.p.rlo=55;if(!S.crew){const d=defCrew();S.crew=d.crew;S.extra=d.extra}if(S.p.prod==null)S.p.prod=40;if(S.p.hpd==null)S.p.hpd=8;if(S.p.soc==null)S.p.soc=35;if(S.p.lc==null)S.p.lc='crew';if(S.p.days==null)S.p.days='';if(S.p.rhi==null)S.p.rhi=95;if(S.p.mo==null)S.p.mo=S.p.ml;const M=S.meta;if(M.excl==null)M.excl='Cena nezahŕňa statické posúdenie, opravy nosnej konštrukcie a podkladu nad rámec ponuky ani zmeny rozsahu prác.';if(M.warranty==null)M.warranty='24 mesiacov';if(!Array.isArray(S.parts)||!S.parts.length)S.parts=[{id:uid(),name:'Strecha',area:S.p.area??100,perim:S.p.perim??40,outlets:S.p.outlets??2}];const ids=S.parts.map(x=>x.id);['mat','lab','oth'].forEach(k=>S[k].forEach(i=>{if(!ids.includes(i.part))i.part=ids[0]}));if(!Array.isArray(S.p.coefs))S.p.coefs=defCoefs();if(S.p.cfprod==null)S.p.cfprod=true;if(!Array.isArray(S.photos))S.photos=[];if(!S.p.wk||typeof S.p.wk!=='object')S.p.wk={emp:true,szco:false};if(!Array.isArray(S.szco))S.szco=[];if(S.p.vatded==null)S.p.vatded='1';if(S.p.szx==null)S.p.szx='0';if(S.p.sret==null)S.p.sret=0;if(S.p.szres==null)S.p.szres=0}norm();
+const VAR={pvc:defItems,bit:()=>({mat:[["Penetračný náter", "l", "area", 0.3, 3.2, true, "1 · Príprava podkladu"], ["Parozábrana SBS samolepiaca", "m²", "area", 1.1, 5.6, true, "2 · Parozábrana"], ["Tepelná izolácia EPS 150 mm", "m²", "area", 1, 13.2, true, "3 · Tepelná izolácia a spádovanie"], ["Spádové klíny EPS (spád k vpustom)", "m²", "area", 1, 12, false, "3 · Tepelná izolácia a spádovanie"], ["Bitúmenový pás podkladný SBS", "m²", "area", 1.15, 5.9, true, "4 · Hydroizolácia"], ["Bitúmenový pás vrchný s posypom", "m²", "area", 1.15, 8.4, true, "4 · Hydroizolácia"], ["Príslušenstvo, tmely, kotvenie", "súbor", "fixed", 1, 70, true, "5 · Kotvenie, lepenie a spoje"], ["Atikový profil / okapnica", "m", "perim", 1.05, 4.5, true, "6 · Atika a klampiarske prvky"], ["Oplechovanie atiky (rš 500 mm)", "m", "perim", 1.05, 14, false, "6 · Atika a klampiarske prvky"], ["Strešný vpust bitúmenový", "ks", "outlet", 1, 42, true, "7 · Odvodnenie"], ["Nadstavec vpustu (pri hrubej izolácii)", "ks", "outlet", 1, 28, false, "7 · Odvodnenie"], ["Bezpečnostný prepad / chrlič v atike", "ks", "fixed", 2, 35, false, "7 · Odvodnenie"], ["Manžeta na prestup potrubia", "ks", "fixed", 3, 14, false, "8 · Prestupy a detaily"], ["Trvalý kotviaci bod proti pádu", "ks", "fixed", 1, 120, false, "9 · Pochôdznosť a bezpečnosť"]],lab:[["Demontáž pôvodnej krytiny (ak treba)", "m²", "area", 1, 3.5, false, "1 · Demontáž a príprava"], ["Demontáž pôvodnej tepelnej izolácie", "m²", "area", 1, 2.5, false, "1 · Demontáž a príprava"], ["Demontáž pôvodného oplechovania atiky", "m", "perim", 1, 2, false, "1 · Demontáž a príprava"], ["Príprava podkladu a penetrácia", "m²", "area", 1, 1.8, true, "1 · Demontáž a príprava"], ["Lokálne opravy podkladu", "m²", "area", 0.1, 15, false, "1 · Demontáž a príprava"], ["Pokládka parozábrany a izolácie", "m²", "area", 1, 4, true, "2 · Skladba strechy"], ["Osadenie spádových klínov", "m²", "area", 1, 2.5, false, "2 · Skladba strechy"], ["Natavenie dvoch vrstiev bitúmenu", "m²", "area", 1, 9, true, "2 · Skladba strechy"], ["Atika a detaily", "m", "perim", 1, 10, true, "3 · Detaily a doplnky"], ["Osadenie vpustov", "ks", "outlet", 1, 25, true, "3 · Detaily a doplnky"], ["Montáž oplechovania atiky", "m", "perim", 1, 8, false, "3 · Detaily a doplnky"], ["Osadenie nadstavcov vpustov, prepadov a chrličov", "ks", "fixed", 2, 30, false, "3 · Detaily a doplnky"], ["Spracovanie prestupov (potrubia, komíny, VZT)", "ks", "fixed", 3, 25, false, "3 · Detaily a doplnky"], ["Osadenie odvetrávacích komínkov", "ks", "area", 0.02, 20, false, "3 · Detaily a doplnky"], ["Montáž pochôdznych pásov", "m", "fixed", 10, 4, false, "3 · Detaily a doplnky"], ["Montáž trvalých kotviacich bodov", "ks", "fixed", 1, 60, false, "3 · Detaily a doplnky"], ["Kontrola natavenia spojov a presahov", "m²", "area", 1, 0.3, false, "4 · Kontrola a odovzdanie"], ["Skúška vodotesnosti zaplavením", "súbor", "fixed", 1, 120, false, "4 · Kontrola a odovzdanie"], ["Upratanie, fotodokumentácia, odovzdanie", "súbor", "fixed", 1, 60, false, "4 · Kontrola a odovzdanie"]],oth:defItems().oth})};
+const BUILT={pvc:'PVC fólia, mechanicky kotvená',bit:'Bitúmenový pás, 2 vrstvy'};
+let PR=ST.get('rk_presets',[]);
+const toArr=a=>a.map(i=>[i.name,i.unit,i.mode,N(i.qty),N(i.price),i.on!==false,i.group||'',i.mk==null?'':i.mk]);
+const savePR=()=>ST.set('rk_presets',PR);
+const curP=()=>{const v=$('#var').value||'';return v.startsWith('c:')?PR.find(x=>x.id===v.slice(2)):null};
+function renderPresets(sel){const v=sel||$('#var').value;
+ $('#var').innerHTML='<optgroup label="Vstavané">'+Object.entries(BUILT).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')+'</optgroup>'+(PR.length?'<optgroup label="Vlastné">'+PR.map(x=>`<option value="c:${x.id}">${esc(x.name)}</option>`).join('')+'</optgroup>':'');
+ if(v&&[...$('#var').options].some(o=>o.value===v))$('#var').value=v;
+ const c=curP();['#b-pover','#b-pren','#b-pdel'].forEach(q=>$(q).disabled=!c);
+ $('#pinfo').textContent=c?`Vlastná skladba · ${c.mat.length} materiálov, ${c.lab.length} prác, ${c.oth.length} ostatných · upravená ${new Date(c.saved).toLocaleDateString('sk-SK')}`:''}
+$('#var').onchange=()=>renderPresets();
+function loadInto(part,v){const first=part===S.parts[0].id;['mat','lab','oth'].forEach(k=>{const it=mk(v[k]||[]).map(i=>{i.part=part;if(k==='oth'&&!first)i.on=false;return i});S[k]=S[k].filter(i=>pid(i)!==part).concat(it)})}
+const partItems=k=>S[k].filter(i=>pid(i)===tgt());
+$('#b-var').onclick=()=>{if(!confirm(multi()?`Nahradiť položky v časti „${tgtName()}“ vybranou skladbou?`:'Nahradiť aktuálne položky vybranou skladbou?'))return;const c=curP(),v=c||VAR[$('#var').value]();loadInto(tgt(),v);if(multi()&&tgt()!==S.parts[0].id)setTimeout(()=>msg('Položky Ostatné (doprava, odpad…) sú v tejto časti sivé, aby sa nezapočítali dvakrát.'),3600);
+ if(c&&c.scope&&c.scope!==S.meta.scope&&(!S.meta.scope||confirm('Prevziať aj popis rozsahu prác zo skladby? (prepíše aktuálny)'))){S.meta.scope=c.scope;fillInputs()}
+ renderTables();update();msg('Skladba načítaná ✓')};
+let vnT=null;const vnL='+ Nová prázdna skladba';
+$('#b-vnew').onclick=()=>{const b=$('#b-vnew');if(!b.dataset.arm){b.dataset.arm='1';b.textContent=multi()?`Vymazať časť „${tgtName()}“? Klikni znova`:'Vymazať všetko? Klikni znova';clearTimeout(vnT);vnT=setTimeout(()=>{delete b.dataset.arm;b.textContent=vnL},5000);return}clearTimeout(vnT);delete b.dataset.arm;b.textContent=vnL;const t=tgt();['mat','lab','oth'].forEach(k=>{S[k]=S[k].filter(i=>pid(i)!==t)});if(HIDE){['mat','lab','oth'].forEach(k=>HIDE[k]=false);ST.set('rk_hide',HIDE)}renderTables();update();msg('Prázdna skladba ✓ Pridaj položky cez „+ Pridať…“ alebo „Doplniť kontrolný zoznam“, potom ulož ako novú skladbu.')};
+$('#b-psave').onclick=()=>{const n=(prompt((multi()?`Uloží sa skladba časti „${tgtName()}“.\n`:'')+'Názov novej skladby (napr. PVC + PIR 200 mm, zaťažená štrkom):','')||'').trim();if(!n)return;
+ if(PR.some(x=>x.name.toLowerCase()===n.toLowerCase())&&!confirm('Skladba s týmto názvom už existuje. Vytvoriť ďalšiu s rovnakým názvom?'))return;
+ const x={id:uid(),name:n,mat:toArr(partItems('mat')),lab:toArr(partItems('lab')),oth:toArr(partItems('oth')),scope:S.meta.scope||'',saved:new Date().toISOString()};PR.push(x);
+ msg(savePR()?'Skladba uložená ✓':'Uloženie sa nepodarilo');renderPresets('c:'+x.id)};
+$('#b-pover').onclick=()=>{const c=curP();if(!c||!confirm(`Prepísať skladbu „${c.name}“ aktuálnymi položkami?`))return;
+ Object.assign(c,{mat:toArr(partItems('mat')),lab:toArr(partItems('lab')),oth:toArr(partItems('oth')),scope:S.meta.scope||'',saved:new Date().toISOString()});msg(savePR()?'Skladba prepísaná ✓':'Uloženie sa nepodarilo');renderPresets()};
+$('#b-pren').onclick=()=>{const c=curP();if(!c)return;const n=(prompt('Nový názov skladby:',c.name)||'').trim();if(!n)return;c.name=n;savePR();renderPresets()};
+$('#b-pdel').onclick=()=>{const c=curP();if(!c||!confirm(`Zmazať skladbu „${c.name}“? Ponuky, ktoré ju používali, ostanú nezmenené.`))return;PR=PR.filter(x=>x.id!==c.id);savePR();renderPresets('pvc');msg('Skladba zmazaná')};
+$('#b-dims').onclick=()=>{let a=0,p=0,n=0;$('#dims').value.split(/[;\n]+|,\s+/).forEach(s=>{const m=s.trim().replace(/,/g,'.').match(/^([\d.]+)\s*[x×*]\s*([\d.]+)$/i);if(m){const x=+m[1],y=+m[2];a+=x*y;p+=2*(x+y);n++}});if(!n){$('#dr').textContent='Zadajte rozmery v tvare 12x8';return}const pt=S.parts.find(x=>x.id===$('#pdims').value)||S.parts[0];pt.area=Math.round(a*100)/100;pt.perim=Math.round(p*100)/100;renderParts();renderTables();update();$('#dr').textContent=n+' č.: '+nf(a)+' m², obvod '+nf(p)+' m (obvod upravte ručne, ak sa časti dotýkajú)'};
+$('#logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,300/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);C.logo=c.toDataURL('image/png');ST.set('rk_company',C);msg('Logo nahrané ✓')};im.src=rd.result};rd.readAsDataURL(f)};
+$('#b-logo-x').onclick=()=>{delete C.logo;ST.set('rk_company',C);msg('Logo odstránené')};
+function tips(r){const p=S.p,A=N(p.area),L=[],add=(l,t,b)=>L.push({l,t,b:b||''});
+const net=r.base,ovh=net*N(p.ovh)/100,pr=net-r.cost-ovh,mg=net?pr/net*100:0,pm=A?net/A:0,tg=N(p.tgt),rl=N(p.rlo),rh=N(p.rhi),vt=p.rc==='1'?0:N(p.vat)/100;
+if(!A||!net){$('#tips').innerHTML='<div class="tp w">Zadajte plochu a ceny položiek, potom sa tu zobrazia odporúčania.</div>';return}
+if(rl&&pm<rl)add('b',`Cena ${eur(pm)}/m² bez DPH je <b>pod referenčným pásmom</b> ${nf(rl)}–${nf(rh)} €/m². Skontrolujte, či v kalkulácii nechýba atika, vpusty, doprava, lešenie alebo likvidácia.`);
+else if(rh&&pm>rh)add('w',`Cena ${eur(pm)}/m² bez DPH je <b>nad referenčným pásmom</b> ${nf(rl)}–${nf(rh)} €/m². Zdôvodnite ju kvalitou skladby (hrubšia izolácia, záruka) alebo ponúknite lacnejší variant.`);
+else add('g',`Cena ${eur(pm)}/m² bez DPH je v referenčnom pásme ${nf(rl)}–${nf(rh)} €/m².`);
+if(p.rc==='1')add(/SK\d{10}/i.test(S.meta.cids||'')?'w':'b',`Prenesenie daňovej povinnosti platí <b>len ak ste platiteľ DPH vy aj zákazník</b> a práce patria do sekcie F (stavebné práce). Pri súkromnej osobe, SVB bez IČ DPH alebo neplatiteľovi musíte DPH účtovať.${/SK\d{10}/i.test(S.meta.cids||'')?'':' Doplňte IČ DPH zákazníka (SK…).'}`);
+if(r.labc===0)add('b','V kalkulácii nie je žiadna <b>práca</b>. Doplňte ju, inak ponuka nepokryje vaše náklady.');
+if(mg<10)add('b',`Marža po réžii je len <b>${nf(mg)} %</b> (zisk ${eur(pr)}). Pri reklamácii, zdržaní alebo zdražení materiálu hrozí strata.`);
+else if(mg<tg)add('w',`Marža po réžii ${nf(mg)} % je pod vaším cieľom ${nf(tg)} %.`);
+else add('g',`Marža po réžii ${nf(mg)} % spĺňa cieľ ${nf(tg)} %.`);
+const den=1-tg/100-N(p.ovh)/100;
+if(tg&&den>0&&r.cost>0){const need=r.cost/den;if(need>net+1){const ib=r.matc+r.labc*r.kf+r.othc,x=ib>0?(need/(1-N(p.disc)/100)-r.sub)/ib*100:0;add('w',`Pre cieľovú maržu ${nf(tg)} % je potrebná cena <b>${eur(need)}</b> bez DPH (${eur(need*(1+vt))} s DPH), t. j. o ${eur(need-net)} viac. Zodpovedá to zvýšeniu všetkých troch prirážok o ${nf(x)} p. b.`,`<button data-ap="${x.toFixed(2)}">Aplikovať</button>`)}}
+if(N(p.ml)<20)add('w',`Prirážka na prácu je ${nf(p.ml)} %. Práca je vaša priama hodnota a zákazník ju nevie porovnať ako materiál v obchode, zvážte aspoň 25–30 %.`);
+if(N(p.mm)<10)add('w',`Prirážka na materiál je ${nf(p.mm)} %. Pri nižšej než 10 % nepokryjete dopravu, skladovanie, odpad ani riziko zdražovania.`);
+if(N(p.ovh)===0)add('w','Réžia je 0 %, takže zisk je nadhodnotený. Doplňte podiel nákladov na auto, náradie, administratívu, poistenie a záruky (typicky 8–15 % z tržby).');
+if(N(p.waste)<5)add('w',`Odpad ${nf(p.waste)} % je nízky. Pri atike a detailoch býva reálne 8–15 %.`);
+if(N(p.disc)>5)add('w',`Zľava ${nf(p.disc)} % = ${eur(r.disc)}, čo je ${pr+r.disc>0?nf(r.disc/(pr+r.disc)*100):'–'} % zisku pred zľavou. Radšej ponúknite rýchlejší termín alebo úpravu rozsahu.`);
+if(r.oth/(r.sub||1)<0.03)add('w',`Ostatné (doprava, lešenie, likvidácia) tvoria len ${nf(r.oth/(r.sub||1)*100)} % ceny. Skontrolujte, či v nich je lešenie, žeriav, skládka a výjazdy.`);
+if(A<50)add('w','Malá zákazka (pod 50 m²): fixné náklady (výjazd, príprava, doprava) sa rozložia na málo m². Zvážte minimálnu cenu zákazky.');
+const mg2=r.matc*(1+vt);if(r.dep<mg2)add('w',`Záloha ${eur(r.dep)} nepokryje nákup materiálu (cca ${eur(mg2)} s DPH). Odporúčam zálohu aspoň ${Math.ceil(mg2/r.total*100)} %.`);
+if(p.lc!=='items'&&r.crew.total>0){const lp=r.lab-r.crew.total,lm=r.lab?lp/r.lab*100:0;if(lp<0)add('b',`Cena práce pre zákazníka ${eur(r.lab)} je <b>pod reálnymi nákladmi tímu</b> ${eur(r.crew.total)}. Na práci strácate ${eur(-lp)}. Zvýšte ceny v tabuľke Práca alebo prirážku na prácu.`);else if(lm<20)add('w',`Zisk z práce je len ${nf(lm)} % (${eur(lp)}). Po odpočítaní réžie ostane málo, zvážte vyššiu cenu práce.`)}
+if(r.crew.days>10)add('w',`Realizácia vychádza na ${nf(r.crew.days)} dní. Pri dlhšej zákazke počítajte s nepriaznivým počasím a rezervou v termíne aj v cene.`);
+{const W=wk();if(!W.emp&&!W.szco)add('b','Nie je vybraný nikto, kto bude pracovať (zamestnanci ani živnostníci), takže náklad na ľudí je 0. Zaklikni v časti Ľudia a pracovné náklady.');
+if(W.szco&&!(S.szco||[]).some(x=>N(x.rate)>0))add('b','Máte zapnutých živnostníkov, ale žiadnemu nie je zadaná sadzba. Náklad na prácu je podhodnotený.');
+if(W.szco&&!W.emp&&r.crew.sz>0)add('w','Prácu robia len živnostníci: pred zadaním práce uzavrite písomnú zmluvu o dielo a overte, že nejde o skrytú závislú prácu (pracujú len pre vás, na vašom náradí, podľa vašich pokynov).');
+if(W.szco&&W.emp)add('w','Počítate zamestnancov aj živnostníkov súčasne. Skontrolujte „Čas na stavbe %“ a „Podiel %“, aby sa tá istá práca nepočítala dvakrát.');
+if(W.szco&&N(S.p.vatded)===0&&(S.szco||[]).some(x=>x.vat))add('w','DPH od platiteľov DPH si neodpočítavate, takže je pre vás nákladom. Ak ste platiteľ DPH, nastavte „Odpočítavam DPH na vstupe“ na Áno.');
+if(W.szco&&r.crew.sz>0&&N(S.p.szres)===0)add('w','Rezerva na reklamácie živnostníkov je 0 %. Ak dielo reklamuje zákazník, opravu zvyčajne najprv hradíte vy. Zvážte 2–5 %.');
+if(W.szco&&r.crew.ret>0)add('g',`Zádržné ${eur(r.crew.ret)} zadržíte do konca záruky, treba ho mať v cash-flow na vyplatenie.`)}
+const o={b:0,w:1,g:2};L.sort((a,b)=>o[a.l]-o[b.l]);
+$('#tips').innerHTML=L.map(x=>`<div class="tp ${x.l}">${x.t}${x.b}</div>`).join('')}
+$('#tips').onclick=e=>{const a=e.target.dataset.ap;if(a){S.p.mm=Math.round((N(S.p.mm)+ +a)*100)/100;S.p.ml=Math.round((N(S.p.ml)+ +a)*100)/100;S.p.mo=Math.round((N(S.p.mo)+ +a)*100)/100;fillInputs();update()}};
+function fin(r){const p=S.p,A=N(p.area),pm=x=>A?eur(x/A):'–';
+const rows=[['Materiál','mat'],['Práca','lab'],['Ostatné','oth']].map(([n,x])=>{const c=x==='lab'?r.lcost:r[x+'c'],s=r[x],ds=s*N(p.disc)/100,net=s-ds;return{n,c,mk:s-c,ds,net,pr:net-c}});
+const T=rows.reduce((a,o)=>({n:'Spolu',c:a.c+o.c,mk:a.mk+o.mk,ds:a.ds+o.ds,net:a.net+o.net,pr:a.pr+o.pr}),{c:0,mk:0,ds:0,net:0,pr:0});
+const tr=(o,b)=>`<tr${b?' style="font-weight:700;border-top:2px solid var(--bd)"':''}><td>${o.n}</td><td class="r">${eur(o.c)}</td><td class="r">${eur(o.mk)}</td><td class="r">${eur(-o.ds)}</td><td class="r">${eur(o.net)}</td><td class="r">${eur(o.pr)}</td><td class="r">${o.net?nf(o.pr/o.net*100)+' %':'–'}</td><td class="r">${o.c?nf(o.pr/o.c*100)+' %':'–'}</td><td class="r">${r.base?nf(o.net/r.base*100)+' %':'–'}</td><td class="r">${pm(o.c)}</td><td class="r">${pm(o.net)}</td></tr>`;
+$('#fin').innerHTML='<tr><th>Kategória</th><th class="r">Náklady</th><th class="r">Prirážka</th><th class="r">Zľava</th><th class="r">Tržba bez DPH</th><th class="r">Hrubý zisk</th><th class="r">Marža</th><th class="r">Prirážka %</th><th class="r">Podiel</th><th class="r">Náklad/m²</th><th class="r">Tržba/m²</th></tr>'+rows.map(o=>tr(o)).join('')+tr(T,1);
+const row=(a,b,c)=>`<div class="sr ${c||''}"><span>${a}</span><span>${b}</span></div>`,ovh=r.base*N(p.ovh)/100;
+$('#fin2').innerHTML='<div class="f" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px;align-items:start"><div>'+row('Priame náklady spolu',eur(T.c))+row('Réžia '+nf(p.ovh)+' %',eur(ovh))+row('Bod zvratu (min. cena bez DPH)',eur(T.c+ovh),'m')+row('Zisk po réžii',eur(T.pr-ovh)+' ('+(r.base?nf((T.pr-ovh)/r.base*100):0)+' %)','t')+'</div><div>'+row('Tržba bez DPH',eur(r.base))+row('DPH odvedené štátu',eur(r.vat))+row('Cena s DPH od zákazníka',eur(r.total))+row('Záloha pri objednávke',eur(r.dep))+row('Doplatok po dokončení',eur(r.total-r.dep))+'</div></div>'}
+function defCrew(){return{crew:[{id:uid(),role:'Majster / vedúci tímu',n:1,rate:14,share:100,sub:false},{id:uid(),role:'Kvalifikovaný pracovník',n:1,rate:10,share:100,sub:false},{id:uid(),role:'Pomocník',n:1,rate:7,share:100,sub:false}],extra:[{id:uid(),name:'Stravné / diéty',mode:'pd',qty:1,price:8},{id:uid(),name:'Vozidlo a palivo',mode:'day',qty:1,price:35},{id:uid(),name:'Náradie, stroje, spotrebný materiál',mode:'day',qty:1,price:20},{id:uid(),name:'Ubytovanie',mode:'pd',qty:0,price:30},{id:uid(),name:'Poistenie, BOZP, školenia',mode:'fix',qty:1,price:0}]}}
+function wk(){const w=(S.p&&S.p.wk)||{};return{emp:w.emp!==false,szco:!!w.szco}}
+function crewCalc(){const p=S.p,A=N(p.area),hpd=N(p.hpd)||8,prod=N(p.prod),W=wk();const pe=p.cfprod!==false?prod/(1+coefPct()/100):prod;const days=N(p.days)>0?N(p.days):(pe>0&&A>0?Math.max(0.5,Math.ceil(A/pe*2)/2):0);let persons=0,hours=0,wage=0,soc=0,extra=0,sz=0,szv=0,spers=0;
+(S.crew||[]).forEach(w=>{if(!W.emp){w.cost=0;return}const n=N(w.n),h=n*days*hpd*(w.share===''||w.share==null?100:N(w.share))/100,g=h*N(w.rate),s=w.sub?0:g*N(p.soc)/100;w.cost=g+s;persons+=n;hours+=h;wage+=g;soc+=s});
+(S.szco||[]).forEach(w=>{if(!W.szco){w.cost=0;w.vatc=0;return}const n=N(w.n),sh=(w.share===''||w.share==null?100:N(w.share))/100,rt=N(w.rate);let b=0;
+ if(w.mode==='h'){const h=n*days*hpd*sh;b=h*rt;hours+=h;spers+=n}
+ else if(w.mode==='d'){b=n*days*sh*rt;hours+=n*days*sh*hpd;spers+=n}
+ else if(w.mode==='a')b=A*sh*rt;
+ else if(w.mode==='p')b=N(p.perim)*sh*rt;
+ else if(w.mode==='o')b=N(p.outlets)*sh*rt;
+ else b=n*rt;
+ const v=w.vat&&p.vatded==='0'?b*N(p.vat)/100:0;w.base=b;w.vatc=v;w.cost=b+v;sz+=b;szv+=v});
+const pd=(persons+(p.szx==='1'?spers:0))*days;(S.extra||[]).forEach(x=>{x.q=(x.mode==='pd'?pd:x.mode==='day'?days:1)*N(x.qty);x.cost=x.q*N(x.price);extra+=x.cost});
+const rez=sz*N(p.szres)/100,ret=sz*N(p.sret)/100,total=wage+soc+sz+szv+rez+extra;
+return{pd,days,persons:persons+spers,hours,wage,soc,extra,sz,szv,rez,ret,total,perM2:A?total/A:0}}
+function renderCrew(){renderSz();applyWk();$('#t-crew').innerHTML='<tr><th>Rola</th><th style="width:70px">Počet</th><th style="width:100px">Sadzba €/h</th><th style="width:100px">Čas na stavbe %</th><th style="width:90px">Bez odvodov</th><th class="r" style="width:100px">Náklad €</th><th style="width:36px"></th></tr>'+S.crew.map(w=>`<tr data-k="crew" data-id="${w.id}"><td><input data-f="role" value="${esc(w.role)}"></td><td><input type="number" step="any" data-f="n" value="${w.n}"></td><td><input type="number" step="any" data-f="rate" value="${w.rate}"></td><td><input type="number" step="any" data-f="share" value="${w.share??100}"></td><td><input type="checkbox" data-f="sub"${w.sub?' checked':''}></td><td class="r" data-o="c"></td><td><button class="x" data-del="1" title="Odstrániť">✕</button></td></tr>`).join('');
+$('#t-extra').innerHTML='<tr><th>Názov</th><th style="width:150px">Spôsob</th><th style="width:90px">Množstvo</th><th style="width:100px">Cena €</th><th class="r" style="width:90px">Počet</th><th class="r" style="width:100px">Spolu €</th><th style="width:36px"></th></tr>'+S.extra.map(x=>`<tr data-k="extra" data-id="${x.id}"><td><input data-f="name" value="${esc(x.name)}"></td><td><select data-f="mode">${[['pd','na osobodeň'],['day','na deň'],['fix','pevná suma']].map(([v,t])=>`<option value="${v}"${v===x.mode?' selected':''}>${t}</option>`).join('')}</select></td><td><input type="number" step="any" data-f="qty" value="${x.qty}"></td><td><input type="number" step="any" data-f="price" value="${x.price}"></td><td class="r" data-o="q"></td><td class="r" data-o="c"></td><td><button class="x" data-del="1" title="Odstrániť">✕</button></td></tr>`).join('')}
+function crewUI(r){const c=r.crew;[...S.crew,...(S.szco||[]),...S.extra].forEach(w=>{const tr=$(`tr[data-id="${w.id}"]`);if(!tr)return;const kk=tr.dataset.k;setD(tr.querySelector('[data-o=c]'),eur(w.cost),'cc|'+kk+'|'+w.id);const q=tr.querySelector('[data-o=q]');if(q)setD(q,nf(w.q),'cq|'+kk+'|'+w.id)});
+const row=(a,b,k)=>`<div class="sr ${k||''}"><span>${a}</span><span>${b}</span></div>`,lp=r.lab-c.total,hr=c.hours,W=wk();
+$('#crewsum').innerHTML='<div class="f" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px;align-items:start"><div>'+row('Dní na stavbe',nf(c.days)+(N(S.p.days)>0?' (ručne)':' (automaticky)'))+row('Počet ľudí',nf(c.persons))+row('Osobohodiny',nf(hr)+' h')+(W.emp?row('Hrubé mzdy zamestnancov',eur(c.wage))+row('Odvody zamestnávateľa',eur(c.soc)):'')+(W.szco?row('Faktúry živnostníkov bez DPH',eur(c.sz))+(c.szv?row('DPH od SZČO, ktorú si neodpočítam',eur(c.szv)):'')+(c.rez?row('Rezerva na reklamácie SZČO',eur(c.rez)):'')+(c.ret?row('Zádržné zo zmlúv (len cash-flow, v nákladoch nie je)',eur(c.ret),'m'):''):'')+row('Ostatné osobné náklady',eur(c.extra))+row('Náklad na ľudí spolu',eur(c.total),'t')+row('Náklad na m²',eur(c.perM2),'m')+'</div><div>'+row('Cena práce pre zákazníka',eur(r.lab))+row('Zisk z práce',eur(lp)+' ('+(r.lab?nf(lp/r.lab*100):0)+' %)',lp<0?'t':'')+row('Tržba za osobohodinu',hr?eur(r.lab/hr):'–')+row('Náklad na osobohodinu',hr?eur(c.total/hr):'–','m')+row('Minimálna cena práce (bez zisku)',eur(c.total),'m')+'</div></div>'}
+const _rt=renderTables;renderTables=()=>{_rt();renderCrew();autosize()};
+['mat','lab','oth'].forEach(k=>$('#b-hide-'+k).onclick=()=>{HIDE[k]=!HIDE[k];ST.set('rk_hide',HIDE);renderTables();update()});
+function chkSrc(){const v=$('#var').value||'pvc';if(v.startsWith('c:')){const c=PR.find(x=>x.id===v.slice(2));if(c)return c}return(VAR[v]||defItems)()}
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.chk;if(!k)return;
+ const tp=tgt(),mine=S[k].filter(i=>pid(i)===tp),others=S[k].filter(i=>pid(i)!==tp);const def=mk(chkSrc()[k]||[]).map(d=>(d.part=tp,d)),key=x=>String(x.name||'').trim().toLowerCase(),used=new Set(),out=[];let add=0;
+ def.forEach(d=>{const ex=mine.find(i=>!used.has(i.id)&&key(i)===key(d));if(ex){used.add(ex.id);if(!ex.group)ex.group=d.group;out.push(ex)}else{d.on=false;out.push(d);add++}});
+ mine.forEach(i=>{if(!used.has(i.id)){if(i.group&&!def.some(d=>d.group===i.group))i.group='';out.push(i)}});
+ S[k]=others.concat(out.sort((a,b)=>(a.group?0:1)-(b.group?0:1)));if(add&&HIDE[k]){HIDE[k]=false;ST.set('rk_hide',HIDE)}renderTables();update();msg(add?`Doplnených ${add} položiek (sivé) ✓`:'Kontrolný zoznam je už kompletný')});
+$('#b-addc').onclick=()=>{S.crew.push({id:uid(),role:'Pomocník',n:1,rate:7,share:100,sub:false});renderTables();update()};
+$('#b-addx').onclick=()=>{S.extra.push({id:uid(),name:'Nový náklad',mode:'fix',qty:1,price:0});renderTables();update()};
+$('#b-addpart').onclick=()=>{const x={id:uid(),name:'Časť '+(S.parts.length+1),area:0,perim:0,outlets:0};S.parts.push(x);renderAll();$('#ptarget').value=x.id;$('#pdims').value=x.id;update();msg('Časť pridaná – zadaj plochu a v karte Skladba strechy jej načítaj skladbu.')};
+$('#b-addcf').onclick=()=>{S.p.coefs.push({id:uid(),name:'Iná náročnosť',pct:5,on:true});renderCoefs();update()};
+// ---- photos (IndexedDB) ----
+const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{const q=indexedDB.open('rk_photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}}))},
+ async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('p',mode),r=fn(t.objectStore('p'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+ get(id){return this.tx('readonly',s=>s.get(id))},put(id,v){return this.tx('readwrite',s=>s.put(v,id))},del(id){return this.tx('readwrite',s=>s.delete(id))}};
+const PH={};
+async function loadPhotos(){let ch=false;for(const x of S.photos||[]){if(!PH[x.id]){try{const v=await IDB.get(x.id);if(v){PH[x.id]=v;ch=true}}catch(e){}}}if(ch){renderPhotos();if(!$('#v-quote').classList.contains('hide'))renderQuote()}}
+function renderPhotos(){const l=S.photos||[];$('#phl').innerHTML=l.length?l.map(x=>`<div class="phc">${PH[x.id]?`<img src="${PH[x.id]}" alt="">`:'<div class="note" style="height:120px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--bd);border-radius:7px">fotka nie je v tomto prehliadači</div>'}<button class="x" data-delph="${x.id}" title="Odstrániť">✕</button><input data-phc="1" data-phid="${x.id}" value="${esc(x.cap)}" placeholder="Popis fotky"></div>`).join(''):'<p class="note">Zatiaľ žiadne fotky.</p>'}
+function shrink(f){return new Promise((res,rej)=>{const rd=new FileReader();rd.onerror=rej;rd.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('img'));im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.72))};im.src=rd.result};rd.readAsDataURL(f)})}
+$('#phin').onchange=async e=>{const fs=[...e.target.files];let ok=0,bad=0,mem=false;for(const f of fs){try{const u=await shrink(f),id=uid();PH[id]=u;try{await IDB.put(id,u)}catch(x){mem=true}S.photos.push({id,cap:''});ok++}catch(x){bad++}}e.target.value='';renderPhotos();update();msg(`Pridané fotky: ${ok}`+(bad?` · ${bad} sa nepodarilo načítať (skús JPG/PNG)`:'')+(mem?' · POZOR: úložisko fotiek nie je dostupné, po zatvorení sa stratia':''))};
+function photoUsed(id){if((S.photos||[]).some(x=>x.id===id))return true;return ST.get('rk_quotes',[]).some(q=>(q.data.photos||[]).some(x=>x.id===id))}
+function delPhoto(id){if(!confirm('Odstrániť fotku z ponuky?'))return;S.photos=S.photos.filter(x=>x.id!==id);if(!photoUsed(id)){delete PH[id];IDB.del(id).catch(()=>{})}renderPhotos();update()}
+function phQuote(){const l=(S.photos||[]).filter(x=>PH[x.id]);if(!l.length||$('#qph').value!=='1')return'';return `<div style="margin-top:16px"><small><b>Fotodokumentácia pôvodného stavu (obhliadka)</b></small><div class="qph">${l.map(x=>`<figure><img src="${PH[x.id]}" alt="">${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:''}</figure>`).join('')}</div></div>`}
+// ---- e-mail ----
+function mailVals(){const r=calc(),m=S.meta,until=m.date&&N(m.valid)?new Date(new Date(m.date).getTime()+N(m.valid)*864e5).toLocaleDateString('sk-SK'):'';
+ return{zakaznik:m.client||'',cislo:m.number||'',predmet:'realizáciu plochej strechy'+(m.object?' – '+m.object:''),objekt:m.object||'',plocha:nf(S.p.area),cena:eur(r.total)+(S.p.rc==='1'?' bez DPH (prenesenie daňovej povinnosti)':' s DPH'),platnost:until,zaloha:N(S.p.dep)?eur(r.dep)+' ('+nf(S.p.dep)+' %)':'',termin:m.start||'',doba:m.dur||'',zaruka:m.warranty||'',firma:C.name||'',kontakt:C.contact||''}}
+function fillTpl(t,v,keep){if(keep)return String(t||'').replace(/\{(\w+)\}/g,(a,k)=>k in v?v[k]:a).replace(/[\s,–-]+$/,'').trim();return String(t||'').split('\n').filter(l=>!/\{(\w+)\}/.test(l)||[...l.matchAll(/\{(\w+)\}/g)].every(x=>!(x[1] in v)||v[x[1]])).map(l=>l.replace(/\{(\w+)\}/g,(a,k)=>k in v?v[k]:a)).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+function renderMail(force){const b=$('#mbody'),su=$('#msub');if(!b)return;if(!force&&(document.activeElement===b||document.activeElement===su))return;const v=mailVals();su.value=fillTpl(C.mailsub,v,true);b.value=fillTpl(C.mailtpl,v)}
+$('#b-mregen').onclick=()=>{renderMail(true);$('#mmsg').textContent='Vygenerované zo šablóny'};
+$('#b-mreset').onclick=()=>{if(!confirm('Obnoviť predvolenú šablónu e-mailu?'))return;C.mailtpl=MAILTPL;C.mailsub=MAILSUB;ST.set('rk_company',C);fillInputs();renderMail(true)};
+$('#b-mcopy').onclick=async()=>{const t='Predmet: '+$('#msub').value+'\n\n'+$('#mbody').value;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}$('#mmsg').textContent=ok?'Skopírované ✓':'Kopírovanie zlyhalo – označ text a skopíruj ručne'};
+$('#b-mopen').onclick=()=>{const to=(S.meta.email||'').trim();location.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?subject='+encodeURIComponent($('#msub').value)+'&body='+encodeURIComponent($('#mbody').value)};
+function msg(t){$('#msg').textContent=t;setTimeout(()=>$('#msg').textContent='',3500)}
+function renderAll(){renderParts();renderCoefs();renderPhotos();renderTables()}
+function load(d){S=JSON.parse(JSON.stringify(d));norm();fillInputs();renderAll();update();dirty=false;view('calc');loadPhotos()}
+function renderList(){const l=ST.get('rk_quotes',[]).sort((a,b)=>b.saved.localeCompare(a.saved));
+ const exp=q=>{const m=q.data.meta;if(!m.date||!N(m.valid)||['Schválená','Zamietnutá'].includes(m.status))return false;return Date.now()>new Date(m.date).getTime()+(N(m.valid)+1)*864e5};
+ const st=s=>l.filter(q=>(q.data.meta.status||'Koncept')===s),tot=a=>a.reduce((x,q)=>x+(q.total||0),0),ok=st('Schválená'),no=st('Zamietnutá'),dec=ok.length+no.length;
+ const head=l.length?`<div class="tp" style="margin-bottom:10px">Odoslané: <b>${st('Odoslaná').length}</b> (${eur(tot(st('Odoslaná')))}) · Schválené: <b>${ok.length}</b> (${eur(tot(ok))}) · Úspešnosť: <b>${dec?nf(ok.length/dec*100)+' %':'–'}</b></div>`:'';
+ $('#list').innerHTML=head+(l.length?l.map(q=>`<div class="li"><div><b>${esc(q.name)}</b><br><span class="note">${esc(q.data.meta.status||'Koncept')}${exp(q)?' · <b style="color:#d33">po platnosti</b>':''} · ${eur(q.total)} · ${new Date(q.saved).toLocaleString('sk-SK')}</span></div>
+ <div class="btns"><button data-o="${q.id}">Otvoriť</button><button data-g="${q.id}">Generovať ponuku</button><button data-d="${q.id}">Duplikovať</button><button data-x="${q.id}">Zmazať</button></div></div>`).join(''):'<p class="note">Zatiaľ žiadne uložené ponuky.</p>')}
+$('#list').onclick=e=>{const t=e.target,l=ST.get('rk_quotes',[]);
+ const f=id=>l.find(x=>x.id===id);
+ if(t.dataset.o)load(f(t.dataset.o).data);
+ if(t.dataset.g){load(f(t.dataset.g).data);view('quote')}
+ if(t.dataset.d){const c=JSON.parse(JSON.stringify(f(t.dataset.d).data));c.id=uid();c.meta.number=nextNo();c.meta.date=new Date().toISOString().slice(0,10);load(c);msg('Duplikát vytvorený – nezabudnite uložiť')}
+ if(t.dataset.x&&confirm('Zmazať túto ponuku?')){ST.set('rk_quotes',l.filter(x=>x.id!==t.dataset.x));renderList()}};
+$('#b-save').onclick=saveQ;
+$('#b-new').onclick=()=>{if(!dirty||confirm('Začať novú ponuku? Neuložené zmeny v aktuálnej ponuke sa stratia.'))load(blank())};
+$('#b-reset').onclick=()=>{if(confirm(multi()?`Nahradiť položky v časti „${tgtName()}“ predvolenými?`:'Nahradiť položky predvolenými?')){loadInto(tgt(),defItems());renderTables();update()}};
+$('#b-theme').onclick=()=>{const r=document.documentElement,dk=getComputedStyle(r).getPropertyValue('--bg').trim()==='#14171c';r.dataset.theme=dk?'light':'dark'};
+$('#b-exp').onclick=async()=>{const qs=ST.get('rk_quotes',[]),ph={};for(const x of [...qs.flatMap(q=>q.data.photos||[]),...(S.photos||[])]){if(!ph[x.id]){let v=PH[x.id];if(!v){try{v=await IDB.get(x.id)}catch(e){}}if(v)ph[x.id]=v}}const b=new Blob([JSON.stringify({quotes:qs,company:C,presets:PR,photos:ph},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ponuky.json';a.click()};
+$('#b-imp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t),l=ST.get('rk_quotes',[]);(j.quotes||[]).forEach(q=>{const i=l.findIndex(x=>x.id===q.id);if(i>=0)l[i]=q;else l.push(q)});ST.set('rk_quotes',l);if(j.company){C=j.company;ST.set('rk_company',C);fillInputs()}if(j.photos&&typeof j.photos==='object'){Object.entries(j.photos).forEach(([id,v])=>{PH[id]=v;IDB.put(id,v).catch(()=>{})});renderPhotos()}if(Array.isArray(j.presets)){j.presets.forEach(x=>{const i=PR.findIndex(y=>y.id===x.id);if(i>=0)PR[i]=x;else PR.push(x)});savePR();renderPresets()}renderList()}catch(x){alert('Neplatný súbor')}})};
+const QED=t=>t&&t.closest&&t.closest('[data-em],[data-ei],[data-ep]');
+const QML=['scope','excl','terms'];
+$('#quote').addEventListener('input',e=>{const t=QED(e.target);if(!t)return;let v=t.innerText.replace(/\u00a0/g,' ');v=QML.includes(t.dataset.em)?v.replace(/\n+$/,''):v.replace(/\s*\n+\s*/g,' ').trim();
+ if(t.dataset.em)S.meta[t.dataset.em]=v;
+ else if(t.dataset.ei){const [k,id]=t.dataset.ei.split('|');const it=S[k].find(x=>x.id===id);if(it)it.name=v}
+ else if(t.dataset.ep){const pt=S.parts.find(x=>x.id===t.dataset.ep);if(pt)pt.name=v}
+ qedit=true;dirty=true;ST.set('rk_draft',S)});
+$('#quote').addEventListener('keydown',e=>{const t=QED(e.target);if(t&&e.key==='Enter'&&!QML.includes(t.dataset.em)){e.preventDefault();t.blur()}});
+$('#quote').addEventListener('paste',e=>{if(!QED(e.target))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('nm'))autosize(e.target)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('nm'))e.preventDefault()});
+window.addEventListener('resize',()=>autosize());
+const SZM=[['h','€/hod'],['d','€/deň'],['a','€/m² plochy'],['p','€/m obvodu'],['o','€/vpust'],['f','pevná cena']];
+function defSz(){return[{id:uid(),role:'Živnostník – kladenie hydroizolácie',n:1,mode:'a',rate:8,share:100,vat:false},{id:uid(),role:'Živnostník – atika, klampiarske práce',n:1,mode:'p',rate:12,share:100,vat:false},{id:uid(),role:'Živnostník – pomocné práce',n:1,mode:'h',rate:8,share:100,vat:false}]}
+function renderSz(){$('#t-szco').innerHTML='<tr><th>Meno / rola</th><th style="width:70px">Počet</th><th style="width:140px">Účtovanie</th><th style="width:100px">Sadzba € bez DPH</th><th style="width:90px">Podiel %</th><th style="width:80px">Platiteľ DPH</th><th class="r" style="width:100px">Náklad €</th><th style="width:36px"></th></tr>'+(S.szco||[]).map(w=>`<tr data-k="szco" data-id="${w.id}"><td><input data-f="role" value="${esc(w.role)}"></td><td><input type="number" step="any" data-f="n" value="${w.n}"></td><td><select data-f="mode">${SZM.map(([v,t])=>`<option value="${v}"${v===w.mode?' selected':''}>${t}</option>`).join('')}</select></td><td><input type="number" step="any" data-f="rate" value="${w.rate}"></td><td><input type="number" step="any" data-f="share" value="${w.share??100}"></td><td><input type="checkbox" data-f="vat"${w.vat?' checked':''}></td><td class="r" data-o="c"></td><td><button class="x" data-del="1" title="Odstrániť">✕</button></td></tr>`).join('')}
+function applyWk(){const W=wk();$('#wk-emp').checked=W.emp;$('#wk-szco').checked=W.szco;$('#sec-emp').classList.toggle('hide',!W.emp);$('#sec-szco').classList.toggle('hide',!W.szco);
+ $('#wk-note').textContent=W.emp&&W.szco?'Počíta sa mzda a odvody zamestnancov aj faktúry živnostníkov. Prácu rozdeľ medzi nich cez „Čas na stavbe %“ a „Podiel %“.':W.emp?'Počíta sa mzda a odvody zamestnávateľa.':W.szco?'Počítajú sa faktúry živnostníkov, bez odvodov zamestnávateľa.':'Nikto nie je vybraný – náklad na ľudí bude 0.'}
+document.addEventListener('input',e=>{const t=e.target;if(t.id!=='wk-emp'&&t.id!=='wk-szco')return;S.p.wk={emp:$('#wk-emp').checked,szco:$('#wk-szco').checked};if(S.p.wk.szco&&!(S.szco||[]).length)S.szco=defSz();renderTables();update()});
+$('#b-addsz').onclick=()=>{S.szco.push({id:uid(),role:'Živnostník',n:1,mode:'h',rate:10,share:100,vat:false});renderTables();update()};
+const TI={},RULES=[];
+const T=(id,x,f)=>{TI[id]={x,f}};
+const TR=(c,re,id,x,f)=>{T(id,x,f);RULES.push([c,re,id])};
+const IT=/^t-(mat|lab|oth)$/;
+const pe_=()=>{const p=S.p,pr=N(p.prod);return p.cfprod!==false?pr/(1+coefPct()/100):pr};
+// ---- polia ----
+T('m.number','Číslo ponuky. Generuje sa automaticky (CP-rok-poradie), môžeš ho prepísať. Zobrazí sa v ponuke aj v e-maile.');
+T('m.date','Dátum vystavenia ponuky. Od neho sa počíta platnosť ponuky.');
+T('m.valid','Na koľko dní ponuka platí.\nPlatná do = dátum ponuky + počet dní.',()=>{const m=S.meta;return m.date&&N(m.valid)?'Teraz: platná do '+new Date(new Date(m.date).getTime()+N(m.valid)*864e5).toLocaleDateString('sk-SK'):''});
+T('m.client','Meno alebo názov zákazníka. Zobrazí sa v ponuke a v zozname uložených ponúk.');
+T('m.phone','Telefón zákazníka (zobrazí sa v ponuke).');
+T('m.email','E-mail zákazníka. Použije sa ako adresát pri tlačidle „Otvoriť v e-mailovom programe“.');
+T('m.caddr','Adresa zákazníka (fakturačná). Zobrazí sa v ponuke.');
+T('m.cids','IČO / DIČ zákazníka. Pri prenesení daňovej povinnosti je povinné IČ DPH zákazníka (SK + 10 číslic).');
+T('m.status','Stav ponuky pre tvoj prehľad. V zozname Uložené ponuky sa z neho počíta počet odoslaných a schválených a úspešnosť:\núspešnosť = schválené ÷ (schválené + zamietnuté).');
+T('m.object','Miesto realizácie alebo názov objektu (napr. „Rodinný dom, Hlavná 5, Levoča“). Zobrazí sa v ponuke a v predmete e-mailu.');
+T('m.start','Predpokladaný termín začatia prác. Zobrazí sa v ponuke a v e-maile.');
+T('m.dur','Za koľko dní alebo týždňov prácu dokončíš. Zobrazí sa v ponuke a v e-maile.',()=>{const d=crewCalc().days;return d?'Podľa kalkulácie tímu: cca '+nf(d)+' dní na stavbe.':''});
+T('m.warranty','Záručná doba na vykonané práce. Zobrazí sa v ponuke a v e-maile.');
+T('m.scope','Stručný popis, čo všetko sa urobí (skladba, materiály, detaily). Zobrazí sa v ponuke pred cenovým rozpisom.');
+T('m.excl','Čo v cene nie je (statika, opravy konštrukcie, zmeny rozsahu…). Chráni ťa pred sporom o dodatočné práce.');
+T('m.terms','Obchodné podmienky v ponuke: splatnosť, termín, zmeny rozsahu atď.');
+T('c.name','Názov tvojej firmy. Zobrazí sa v hlavičke ponuky.');
+T('c.ids','Tvoje IČO / DIČ / IČ DPH. Zobrazí sa v ponuke. IČ DPH je potrebné pri prenesení daňovej povinnosti.');
+T('c.addr','Adresa tvojej firmy v hlavičke ponuky.');
+T('c.contact','Telefón a e-mail dodávateľa. Zobrazí sa v ponuke a dosadí sa do e-mailu.');
+T('c.iban','IBAN pre platbu zálohy a faktúry. Zobrazí sa v ponuke.');
+T('c.mailsub','Šablóna predmetu e-mailu. Značky v zložených zátvorkách (napr. {cislo}) sa nahradia údajmi z ponuky.');
+T('c.mailtpl','Šablóna textu e-mailu. Riadok, v ktorom by značka ostala prázdna, sa vynechá.');
+T('p.mm','Prirážka na materiál: o koľko % zvýšime nákupnú cenu materiálu pre zákazníka.\nPredajná cena = nákupná cena × (1 + prirážka).\nPokrýva dopravu, skladovanie, riziko zdražovania a tvoj zisk. Pri konkrétnej položke ju môžeš prebiť vlastnou prirážkou v stĺpci „Prirážka %“.',()=>`Príklad: nákup 3,50 € × ${nf(1+N(S.p.mm)/100)} = ${eur(R2(3.5*(1+N(S.p.mm)/100)))}`);
+T('p.ml','Prirážka na prácu: zvyšuje ceny v tabuľke Práca.\nPredajná cena práce = cena × (1 + prirážka) × (1 + koeficienty náročnosti).\nPri konkrétnej položke ju môžeš prebiť vlastnou prirážkou.',()=>{const kp=coefPct();return `Príklad: 10 € × ${nf(1+N(S.p.ml)/100)}${kp?' × '+nf(1+kp/100):''} = ${eur(R2(10*(1+N(S.p.ml)/100)*(1+kp/100)))}`});
+T('p.mo','Prirážka na ostatné položky (doprava, lešenie, likvidácia…).\nPredajná cena = nákupná cena × (1 + prirážka).',()=>`Príklad: nákup 100 € → predaj ${eur(R2(100*(1+N(S.p.mo)/100)))}`);
+T('p.waste','Prepad / odpad: o koľko % viac materiálu treba kúpiť, než je čistá plocha (prerez, presahy, zvyšky).\nPlatí len pre materiál s výpočtom „na m² plochy“.\nMnožstvo = norma × plocha × (1 + odpad).',()=>`Pri ploche ${nf(N(S.p.area))} m² a norme 1 je to ${nf(N(S.p.area)*(1+N(S.p.waste)/100))} m² materiálu.`);
+T('p.disc','Zľava pre zákazníka v % z medzisúčtu. V rozbore sa rozpočítava pomerne na materiál, prácu a ostatné.',r=>`Zľava teraz: ${eur(r.disc)} z medzisúčtu ${eur(r.sub)}`);
+T('p.vat','Sadzba DPH v %. DPH = základ dane × sadzba. Pri prenesení daňovej povinnosti sa neúčtuje.',r=>`DPH teraz: ${eur(r.vat)} zo základu ${eur(r.base)}`);
+T('p.dep','Záloha pri objednávke v % z ceny s DPH.\nOdporúčanie: aspoň toľko, aby pokryla nákup materiálu.',r=>`Záloha teraz: ${eur(r.dep)} z ceny ${eur(r.total)}`);
+T('p.ovh','Réžia: podiel tržby, ktorý zje chod firmy (auto, náradie, administratíva, poistenie, záruky). Typicky 8–15 %.\nRéžia = tržba bez DPH × %. Odpočíta sa pri výpočte zisku.',r=>`Réžia teraz: ${eur(r.ovh)} (${nf(N(S.p.ovh))} % z ${eur(r.base)})`);
+T('p.rc','Prenesená daňová povinnosť: faktúra bez DPH, daň odvedie zákazník. Platí len ak ste platiteľmi DPH obaja a ide o stavebné práce. Pri súkromnej osobe musíš DPH účtovať.');
+T('p.prod','Koľko m² strechy tím zvládne za deň. Slúži na odhad počtu dní:\ndni = plocha ÷ výkon, zaokrúhlené hore na pol dňa (min. 0,5).',r=>`Teraz: ${nf(N(S.p.area))} m² ÷ ${nf(pe_())} m²/deň = ${nf(r.crew.days)} dní`);
+T('p.hpd','Koľko hodín denne pracuje jeden človek. Násobí sa ním počet dní pri výpočte osobohodín.');
+T('p.days','Ak vyplníš, použije sa namiesto automatického odhadu. Prázdne = dni sa vypočítajú z plochy a výkonu tímu.',r=>`Teraz sa počíta: ${nf(r.crew.days)} dní`);
+T('p.soc','Odvody zamestnávateľa v % z hrubej mzdy (orientačne, závisí od mzdy a typu pracovného pomeru). Neplatia pre riadky „Bez odvodov“ ani pre živnostníkov.');
+T('p.lc','Z čoho sa počíta náklad práce v zisku:\n• Reálne náklady tímu = mzdy + odvody + ostatné osobné náklady (odporúčané)\n• Ceny z tabuľky Práca = tvoje nákupné ceny prác v tabuľke.',r=>`Teraz: ${eur(r.lcost)}`);
+T('p.tgt','Cieľová marža po réžii: aký podiel zo základu dane chceš zarobiť. Podľa nej sa vypočíta potrebná cena.',r=>`Teraz je marža po réžii ${r.base?nf(r.profit/r.base*100):0} %.`);
+T('p.rlo','Dolná hranica referenčnej ceny za m² bez DPH pre kompletnú skladbu. Pod ňou ťa kalkulačka upozorní, že cena je podozrivo nízka.',r=>`Tvoja cena teraz: ${nf(N(S.p.area)?r.base/N(S.p.area):0)} €/m² bez DPH`);
+T('p.rhi','Horná hranica referenčnej ceny za m² bez DPH. Nad ňou ťa kalkulačka upozorní, že cena môže byť pre zákazníka vysoká.');
+T('p.vatded','Ak si platiteľ DPH, DPH na faktúrach od živnostníkov si odpočítaš, takže nie je tvojím nákladom. Ak nie, DPH od platiteľov DPH sa pripočíta k nákladom.');
+T('p.szx','Ak platíš živnostníkom stravné, ubytovanie alebo vozidlo, zapni to. Potom sa „Ostatné osobné náklady“ na osobodeň počítajú aj za nich.');
+T('p.szres','Rezerva na reklamácie a opravy po živnostníkoch v % z ich faktúr. Počíta sa do nákladov.',r=>`Rezerva teraz: ${eur(r.crew.rez)} z ${eur(r.crew.sz)}`);
+T('p.sret','Zádržné: časť faktúry živnostníka, ktorú zadržíš do konca záruky. Nie je to náklad navyše, len odloženie platby (cash-flow).',r=>`Zádržné teraz: ${eur(r.crew.ret)}`);
+T('f.var','Hotový zoznam položiek (vstavaný alebo tvoj vlastný). „Načítať skladbu“ nahradí položky v aktívnej časti strechy.');
+T('f.ptarget','Do ktorej časti strechy sa skladba načíta a pre ktorú sa ukladá.');
+T('f.pdims','Pre ktorú časť strechy sa použije plocha z rozmerov.');
+T('f.qmode','Ako sa zobrazí cena v ponuke: detailný rozpis položiek, súhrn materiál/práca alebo jedna celková cena.');
+T('f.qunit','Či sa v ponuke ukážu jednotkové ceny (cena za m², za ks…).');
+T('f.qph','Či sa v ponuke zobrazia fotky z obhliadky.');
+T('f.msub','Predmet e-mailu. Úpravy platia len pre túto správu.');
+T('f.mbody','Text e-mailu. Úpravy platia len pre túto správu, trvalú zmenu urobíš v šablóne.');
+T('f.cfprod','Ak zapnuté, náročnejšia zákazka znamená aj nižší denný výkon tímu, teda viac dní a vyššie náklady.',r=>`Teraz: výkon ${nf(N(S.p.prod))} → ${nf(pe_())} m²/deň`);
+T('f.wk-emp','Zamestnanci: počíta sa hrubá mzda + odvody zamestnávateľa.');
+T('f.wk-szco','Živnostníci: počítajú sa ich faktúry (bez odvodov zamestnávateľa, tie si platia sami).');
+T('f.logo','Logo sa zmenší a zobrazí v hlavičke ponuky.');
+// ---- nadpisy kariet ----
+const H=(re,id,x)=>TR('h2',re,id,x);
+H(/^Zákazník a ponuka/,'h.cust','Údaje v hlavičke ponuky. Stav ponuky slúži na prehľad a štatistiku úspešnosti.');
+H(/^Časti strechy/,'h.parts','Jedna časť = jedna strecha s vlastnou plochou, obvodom, vpustmi a skladbou. Súčet častí tvorí celkovú plochu a cenu.');
+H(/^Ceny, DPH/,'h.price','Prirážky, odpad, zľava, DPH, záloha a réžia. Ceny položiek zadávaš ako nákupné ceny bez DPH, prirážka sa pripočíta nad ne.');
+H(/^Koeficienty/,'h.coef','Zaškrtnuté koeficienty sa sčítajú a zvýšia cenu prác pre zákazníka (v ponuke sa nezobrazujú).\nPríklad: zlý prístup +15 % a zima +15 % = práca drahšia o 30 %.');
+H(/^Skladba strechy/,'h.comp','Predvoľba = hotový zoznam položiek pre typ strechy. Môžeš si ukladať aj vlastné skladby.');
+H(/^Pomocník/,'h.dims','Zadaj rozmery obdĺžnikov (napr. 12x8; 6,5x4). Plocha = dĺžka × šírka, obvod = 2 × (dĺžka + šírka). Súčty sa zapíšu do vybranej časti.');
+H(/^Materiál$/,'h.mat','Materiál na zákazku. Zadávaš nákupnú cenu a normu spotreby, predajnú cenu dopočíta prirážka.');
+H(/^Práca/,'h.lab','Cena práce pre zákazníka. V ponuke ju zákazník vidí ako cenu práce. Tvoj skutočný náklad na ľudí je v karte Ľudia a pracovné náklady.');
+H(/^Ostatné \(/,'h.oth','Doprava, lešenie, likvidácia a pod. Vozidlo, palivo, stravné a náradie tímu sa počítajú v časti Ľudia, tu ich neduplikuj.');
+H(/^Ľudia a pracovné náklady/,'h.people','Interná časť: tvoj skutočný náklad na ľudí a zisk z práce. V ponuke sa nezobrazuje.');
+H(/^Tím/,'h.emp','Zamestnanci: náklad = hodiny × sadzba + odvody zamestnávateľa.');
+H(/^Živnostníci/,'h.szco','Živnostníci a subdodávatelia fakturujú sami: náklad = ich faktúra, bez odvodov zamestnávateľa.');
+H(/^Ostatné osobné/,'h.extra','Stravné, vozidlo, náradie, ubytovanie, poistenie. Počítajú sa na osobodeň, na deň alebo pevnou sumou.');
+H(/^Finančný rozbor/,'h.fin','Rozpis nákladov, prirážky, zľavy a zisku po kategóriách. Marža = zisk ÷ tržba, prirážka = zisk ÷ náklady.');
+H(/^Odporúčania/,'h.tips','Automatická kontrola ceny: marža, referenčné pásmo, prirážky, réžia, záloha a ďalšie riziká.');
+H(/^Rozsah, termíny/,'h.scope','Texty, ktoré sa zobrazia v ponuke: termín, doba realizácie, záruka, rozsah prác a čo cena nezahŕňa.');
+H(/^Fotky z obhliadky/,'h.photos','Fotky sa zmenšia a uložia v prehliadači. V ponuke tvoria fotodokumentáciu pôvodného stavu.');
+H(/^Poznámky a podmienky/,'h.terms','Podmienky, ktoré sa vytlačia v ponuke (splatnosť, zmeny rozsahu…).');
+H(/^Údaje dodávateľa/,'h.supp','Tvoje firemné údaje, logo a IBAN pre hlavičku ponuky.');
+H(/^Súhrn$/,'h.sum','Rýchly prehľad ceny, nákladov a zisku. Pri riadkoch nájdeš výpočet.');
+// ---- hlavičky tabuliek (položky) ----
+TR(IT,/^✓$/,'i.chk','Zaškrtnuté položky sa počítajú do ceny. Odškrtnuté (sivé) sa ignorujú, sú to len pripomienky, na čo sa pri kalkulácii bežne zabúda.');
+TR(IT,/^Názov$/,'i.nm','Názov položky tak, ako sa zobrazí v ponuke. Môžeš ho prepísať.');
+TR(IT,/^Jedn\.$/,'i.un','Merná jednotka (m², m, ks, l, kg…). Len popisná, do výpočtu nevstupuje.');
+TR(IT,/^Výpočet$/,'i.md','Z čoho sa násobí norma:\n• na m² plochy: norma × plocha\n• na m obvodu: norma × obvod (atika)\n• na vpust: norma × počet vpustov\n• pevné množstvo: len norma');
+TR(IT,/^Norma/,'i.qt','Spotreba na jednu jednotku výpočtu (napr. 0,3 l na m² plochy, 1,05 m na 1 m obvodu). Pri pevnom množstve priamo počet kusov.');
+TR(IT,/^Cena\/jedn/,'i.pr','Tvoja nákupná cena za jednotku bez DPH. Prirážka sa pripočíta až nad ňu. Pri práci je to tvoj náklad na jednotku.');
+TR(IT,/^Prirážka %$/,'i.mk','Vlastná prirážka pre túto položku. Ak necháš prázdne, použije sa všeobecná prirážka z karty Ceny, DPH a platby (je vidieť v poli sivým číslom).\nPredajná cena = cena × (1 + prirážka).');
+TR(IT,/^Množstvo$/,'i.qy','Množstvo = norma × (plocha / obvod / vpusty), pri materiáli ešte × (1 + odpad). Pri čísle v riadku nájdeš celý výpočet.');
+TR(IT,/^Náklad €$/,'i.cs','Tvoj náklad = množstvo × nákupná cena za jednotku. Zákazník ho nevidí.');
+TR(IT,/^Predaj €$/,'i.sl','Cena pre zákazníka bez DPH = množstvo × cena za jednotku s prirážkou. Pri práci sa pridáva aj koeficient náročnosti.');
+// ---- časti, koeficienty ----
+TR('t-parts',/^Názov časti$/,'pa.nm','Napr. „Rodinný dom“ alebo „Garáž“. Každá časť má vlastnú skladbu a položky.');
+TR('t-parts',/^Plocha/,'pa.ar','Plocha časti v m². Z nej sa násobia položky „na m² plochy“.');
+TR('t-parts',/^Obvod/,'pa.pe','Dĺžka atiky / obvodu v m. Z nej sa násobia položky „na m obvodu“.');
+TR('t-parts',/^Vpusty/,'pa.ou','Počet strešných vpustov. Z neho sa násobia položky „na vpust“.');
+TR('t-parts',/^Cena bez DPH$/,'pa.pr','Súčet predajných cien (materiál + práca + ostatné) všetkých položiek tejto časti, pred zľavou.');
+TR('t-cf',/^✓$/,'cf.on','Zaškrtni, ak sa táto okolnosť týka zákazky.');
+TR('t-cf',/^Náročnosť$/,'cf.nm','Okolnosť, ktorá zdražuje prácu. Zaškrtni, ak sa týka zákazky.');
+TR('t-cf',/^\+ % k práci$/,'cf.pc','O koľko % sa zvýši cena prác. Zaškrtnuté sa sčítajú.',()=>`Spolu teraz: +${nf(coefPct())} %`);
+// ---- tím ----
+TR('t-crew',/^Rola$/,'cr.rl','Pozícia pracovníka (majster, pracovník, pomocník…).');
+TR('t-crew',/^Počet$/,'cr.n','Koľko ľudí v tejto role pracuje na zákazke.');
+TR('t-crew',/^Sadzba/,'cr.rt','Hrubá hodinová mzda jedného človeka.');
+TR('t-crew',/^Čas na stavbe/,'cr.sh','Aký podiel pracovných hodín je človek na tejto zákazke (100 % = celý čas). Zníž ho, ak je časť času inde.');
+TR('t-crew',/^Bez odvodov$/,'cr.sb','Zaškrtni pri brigádnikovi alebo subdodávateľovi bez odvodov zamestnávateľa.');
+TR('t-crew',/^Náklad €$/,'cr.c','Hodiny × sadzba + odvody. Pri čísle v riadku nájdeš výpočet.');
+TR('t-szco',/^Meno \/ rola$/,'sz.rl','Meno alebo rola živnostníka alebo subdodávateľa.');
+TR('t-szco',/^Počet$/,'sz.n','Používa sa pri €/hod, €/deň a pevnej cene (počet ľudí alebo kusov).');
+TR('t-szco',/^Účtovanie$/,'sz.md','Ako ti živnostník fakturuje:\n• €/hod a €/deň × dni zákazky\n• €/m² plochy, €/m obvodu, €/vpust × množstvo z kalkulácie\n• pevná cena = suma za zákazku');
+TR('t-szco',/^Sadzba/,'sz.rt','Jeho cena bez DPH podľa zvoleného spôsobu účtovania.');
+TR('t-szco',/^Podiel %$/,'sz.sh','Aký podiel hodín, plochy alebo obvodu robí tento živnostník.');
+TR('t-szco',/^Platiteľ DPH$/,'sz.vt','Zaškrtni, ak ti fakturuje s DPH. Či ju máš ako náklad, určuje voľba „Odpočítavam DPH na vstupe“.');
+TR('t-szco',/^Náklad €$/,'sz.c','Jeho faktúra podľa zvoleného spôsobu účtovania (+ DPH, ak si ju neodpočítavaš). Pri čísle v riadku nájdeš výpočet.');
+TR('t-extra',/^Názov$/,'ex.nm','Druh osobného nákladu (stravné, vozidlo, náradie…).');
+TR('t-extra',/^Spôsob$/,'ex.md','• na osobodeň: × počet os. × dni\n• na deň: × dni\n• pevná suma: raz za zákazku');
+TR('t-extra',/^Množstvo$/,'ex.q','Násobiteľ (napr. 1 vozidlo, 2 izby).');
+TR('t-extra',/^Cena €$/,'ex.pr','Cena za jednotku v € bez DPH.');
+TR('t-extra',/^Počet$/,'ex.n','Výsledný počet jednotiek po vynásobení dňami alebo osobodňami.');
+TR('t-extra',/^Spolu €$/,'ex.c','Počet × cena.');
+// ---- finančný rozbor (tabuľka) ----
+TR('fin',/^Kategória$/,'fi.k','Materiál, práca, ostatné a súčet.');
+TR('fin',/^Náklady$/,'fi.c','Tvoje skutočné náklady. Pri práci podľa nastavenia buď reálne náklady tímu, alebo ceny z tabuľky Práca.');
+TR('fin',/^Prirážka$/,'fi.m','Predaj − náklady, pred zľavou. Teda koľko si prirážkou zarobíš.');
+TR('fin',/^Zľava$/,'fi.d','Podiel celkovej zľavy pripadajúci na túto kategóriu (pomerne podľa predaja).');
+TR('fin',/^Tržba bez DPH$/,'fi.t','Predaj po zľave bez DPH.');
+TR('fin',/^Hrubý zisk$/,'fi.p','Tržba − náklady (pred réžiou).');
+TR('fin',/^Marža$/,'fi.mg','Hrubý zisk ÷ tržba. Koľko % z ceny ti ostane.');
+TR('fin',/^Prirážka %$/,'fi.mp','Hrubý zisk ÷ náklady. O koľko % je cena nad nákladmi.');
+TR('fin',/^Podiel$/,'fi.s','Aký podiel z tržby tvorí táto kategória.');
+TR('fin',/^Náklad\/m²$/,'fi.cm','Náklady ÷ plocha strechy.');
+TR('fin',/^Tržba\/m²$/,'fi.tm','Tržba ÷ plocha strechy.');
+// ---- súhrn ----
+const SR=(re,id,x,f)=>TR('sum',re,id,x,f);
+SR(/^Materiál \(/,'s.mat','Súčet stĺpca Predaj v tabuľke Materiál (nákup + prirážka).',r=>`Nákup ${eur(r.matc)} → predaj ${eur(r.mat)}`);
+SR(/^Práca \(/,'s.lab','Súčet stĺpca Predaj v tabuľke Práca (nákup + prirážka + náročnosť).',r=>`Nákup ${eur(r.labc)} → predaj ${eur(r.lab)}`);
+SR(/^Ostatné \(/,'s.oth','Súčet stĺpca Predaj v tabuľke Ostatné.',r=>`Nákup ${eur(r.othc)} → predaj ${eur(r.oth)}`);
+SR(/^Medzisúčet/,'s.sub','Materiál + práca + ostatné, bez DPH a pred zľavou.',r=>`${eur(r.mat)} + ${eur(r.lab)} + ${eur(r.oth)} = ${eur(r.sub)}`);
+SR(/^Zľava/,'s.disc','Medzisúčet × zľava v %.',r=>`${eur(r.sub)} × ${nf(N(S.p.disc))} % = ${eur(r.disc)}`);
+SR(/^Základ dane/,'s.base','Medzisúčet − zľava. Z toho sa počíta DPH.',r=>`${eur(r.sub)} − ${eur(r.disc)} = ${eur(r.base)}`);
+SR(/^DPH/,'s.vat','Základ dane × sadzba DPH. Pri prenesení daňovej povinnosti je 0.',r=>S.p.rc==='1'?'Prenesená daňová povinnosť: DPH = 0 €':`${eur(r.base)} × ${nf(N(S.p.vat))} % = ${eur(r.vat)}`);
+SR(/^Cena celkom/,'s.tot','Základ dane + DPH. Toto zaplatí zákazník.',r=>`${eur(r.base)} + ${eur(r.vat)} = ${eur(r.total)}`);
+SR(/^Záloha/,'s.dep','Cena celkom × záloha v %.',r=>`${eur(r.total)} × ${nf(N(S.p.dep))} % = ${eur(r.dep)}`);
+SR(/^Vlastné náklady/,'s.cost','Tvoje skutočné náklady: nákup materiálu + práca (podľa nastavenia) + ostatné. Bez réžie.',r=>`${eur(r.matc)} + ${eur(r.lcost)} (${S.p.lc==='items'?'z tabuľky Práca':'reálne náklady tímu'}) + ${eur(r.othc)} = ${eur(r.cost)}`);
+SR(/^Réžia/,'s.ovh','Základ dane × réžia v %. Chod firmy: auto, náradie, administratíva, poistenie.',r=>`${eur(r.base)} × ${nf(N(S.p.ovh))} % = ${eur(r.ovh)}`);
+SR(/^Zisk po réžii/,'s.pr','Základ dane − vlastné náklady − réžia. V zátvorke marža = zisk ÷ základ dane.',r=>`${eur(r.base)} − ${eur(r.cost)} − ${eur(r.ovh)} = ${eur(r.profit)}`);
+SR(/^Cena za m²/,'s.m2','Cena celkom s DPH ÷ plocha strechy.',r=>`${eur(r.total)} ÷ ${nf(N(S.p.area))} m² = ${eur(r.pm2)}`);
+// ---- súhrn ľudí ----
+const CR=(re,id,x,f)=>TR('crewsum',re,id,x,f);
+CR(/^Dní na stavbe/,'c.days','Ručne zadané dni, inak plocha ÷ výkon tímu, zaokrúhlené hore na pol dňa.',r=>`${nf(N(S.p.area))} m² ÷ ${nf(pe_())} m²/deň = ${nf(r.crew.days)} dní`);
+CR(/^Počet ľudí/,'c.pp','Zamestnanci + živnostníci účtovaní na hodinu alebo deň.');
+CR(/^Osobohodiny/,'c.h','Počet os. × dni × hodiny za deň × čas na stavbe.',r=>`${nf(r.crew.hours)} h`);
+CR(/^Hrubé mzdy/,'c.w','Súčet: hodiny × sadzba za všetkých zamestnancov.',r=>`${eur(r.crew.wage)}`);
+CR(/^Odvody/,'c.so','Hrubé mzdy × odvody v % (okrem riadkov „Bez odvodov“).',r=>`${eur(r.crew.soc)}`);
+CR(/^Faktúry živnostníkov/,'c.sz','Súčet nákladov všetkých živnostníkov bez DPH.',r=>`${eur(r.crew.sz)}`);
+CR(/^DPH od SZČO/,'c.szv','DPH z faktúr platiteľov DPH, ktorú si neodpočítaš, preto je nákladom.');
+CR(/^Rezerva/,'c.rez','Faktúry živnostníkov × rezerva v %.',r=>`${eur(r.crew.sz)} × ${nf(N(S.p.szres))} % = ${eur(r.crew.rez)}`);
+CR(/^Zádržné/,'c.ret','Faktúry živnostníkov × zádržné v %. Zadržíš do konca záruky, v nákladoch nie je.',r=>`${eur(r.crew.sz)} × ${nf(N(S.p.sret))} % = ${eur(r.crew.ret)}`);
+CR(/^Ostatné osobné/,'c.ex','Stravné, vozidlo, náradie, ubytovanie a pod. podľa tabuľky vyššie.',r=>`${eur(r.crew.extra)}`);
+CR(/^Náklad na ľudí spolu/,'c.tot','Mzdy + odvody + faktúry živnostníkov + rezerva + ostatné osobné náklady.',r=>{const c=r.crew;return `${eur(c.wage)} + ${eur(c.soc)} + ${eur(c.sz)} + ${eur(c.szv)} + ${eur(c.rez)} + ${eur(c.extra)} = ${eur(c.total)}`});
+CR(/^Náklad na m²/,'c.m2','Náklad na ľudí ÷ plocha strechy.',r=>`${eur(r.crew.total)} ÷ ${nf(N(S.p.area))} m² = ${eur(r.crew.perM2)}`);
+CR(/^Cena práce pre zákazníka/,'c.lab','Súčet predaja v tabuľke Práca. Toto platí zákazník.',r=>`${eur(r.lab)}`);
+CR(/^Zisk z práce/,'c.lp','Cena práce pre zákazníka − tvoj náklad na ľudí. V zátvorke podiel z ceny práce.',r=>`${eur(r.lab)} − ${eur(r.crew.total)} = ${eur(r.lab-r.crew.total)}`);
+CR(/^Tržba za osobohodinu/,'c.th','Cena práce ÷ osobohodiny. Koľko dostaneš za hodinu práce.',r=>r.crew.hours?`${eur(r.lab)} ÷ ${nf(r.crew.hours)} h = ${eur(r.lab/r.crew.hours)}`:'');
+CR(/^Náklad na osobohodinu/,'c.ch','Náklad na ľudí ÷ osobohodiny. Koľko ťa stojí hodina práce.',r=>r.crew.hours?`${eur(r.crew.total)} ÷ ${nf(r.crew.hours)} h = ${eur(r.crew.total/r.crew.hours)}`:'');
+CR(/^Minimálna cena práce/,'c.min','Pod touto cenou práce na zákazke strácaš. Rovná sa nákladu na ľudí.');
+const FR=(re,id,x,f)=>TR('fin2',re,id,x,f);
+FR(/^Priame náklady/,'f.dc','Materiál + práca + ostatné v nákupných nákladoch, bez réžie.',r=>`${eur(r.cost)}`);
+FR(/^Réžia/,'f.ovh','Tržba bez DPH × réžia v %.',r=>`${eur(r.base)} × ${nf(N(S.p.ovh))} % = ${eur(r.ovh)}`);
+FR(/^Bod zvratu/,'f.be','Najnižšia cena bez DPH, pri ktorej si na nule: priame náklady + réžia. Pod ňou už stratíš.',r=>`${eur(r.cost)} + ${eur(r.ovh)} = ${eur(r.cost+r.ovh)}`);
+FR(/^Zisk po réžii/,'f.pr','Tržba − náklady − réžia.',r=>`${eur(r.base)} − ${eur(r.cost)} − ${eur(r.ovh)} = ${eur(r.profit)}`);
+FR(/^Tržba bez DPH/,'f.rev','Základ dane: medzisúčet − zľava.',r=>`${eur(r.base)}`);
+FR(/^DPH odvedené/,'f.vat','DPH, ktorú odvedieš štátu. Nie je tvoj zisk.',r=>`${eur(r.vat)}`);
+FR(/^Cena s DPH/,'f.tot','Základ + DPH, čo zaplatí zákazník.',r=>`${eur(r.total)}`);
+FR(/^Záloha pri/,'f.dep','Cena s DPH × záloha v %.',r=>`${eur(r.dep)}`);
+FR(/^Doplatok/,'f.rest','Cena s DPH − záloha.',r=>`${eur(r.total)} − ${eur(r.dep)} = ${eur(r.total-r.dep)}`);
+
+function dynRow(key){try{const [kd,k,id]=key.split('|'),r=calc(),p=S.p,hpd=N(p.hpd)||8,A=N(p.area),W=wk();
+ if(kd==='q'||kd==='s'||kd==='p'){const it=S[k].find(x=>x.id===id);if(!it)return'';
+  if(it.on===false)return'Riadok je vypnutý (sivý), preto sa nepočíta. Zaškrtni ✓ vľavo, ak ho chceš zahrnúť do ceny.';
+  if(kd==='q'){const pt=partOf(it),pr=[nf(N(it.qty))+' (norma)'];
+   if(it.mode==='area'){pr.push(nf(N(pt.area))+' m² (plocha'+(multi()?' časti „'+pt.name+'“':' strechy')+')');if(k==='mat')pr.push(nf(1+N(p.waste)/100)+' (odpad '+nf(N(p.waste))+' %)')}
+   else if(it.mode==='perim')pr.push(nf(N(pt.perim))+' m (obvod / atika)');
+   else if(it.mode==='outlet')pr.push(nf(N(pt.outlets))+' ks (vpusty)');
+   return 'Množstvo = '+pr.join(' × ')+'\n= '+nf(it.q)+' '+it.unit+(it.mode==='fixed'?'\n(pevné množstvo, nezávisí od rozmerov strechy)':'')}
+  if(kd==='s')return 'Náklad (tvoj nákup) = množstvo × cena za jednotku\n= '+nf(it.q)+' × '+eur(N(it.price))+' = '+eur(it.cost)+(k==='lab'&&p.lc!=='items'?'\n\nPozn.: do zisku sa práca berie podľa reálnych nákladov tímu (karta Ľudia a pracovné náklady), nie z tohto stĺpca.':'');
+  const gm=k==='mat'?p.mm:k==='lab'?p.ml:p.mo,mk=it.mkOn?N(it.mk):N(gm),kf=k==='lab'?1+coefPct()/100:1;
+  return 'Predaj (cena pre zákazníka bez DPH)\n1) Cena za jednotku = '+eur(N(it.price))+' × (1 + '+nf(mk)+' % '+(it.mkOn?'vlastná prirážka':'všeobecná prirážka')+')'+(k==='lab'&&kf!==1?' × '+nf(kf)+' (náročnosť +'+nf(coefPct())+' %)':'')+' = '+eur(it.us)+' (zaokrúhlené na centy)\n2) Predaj = '+nf(it.q)+' × '+eur(it.us)+' = '+eur(it.sell)+'\n\nTvoja prirážka na riadku: '+eur(it.sell-it.cost)}
+ const w=S[k].find(x=>x.id===id);if(!w)return'';
+ if(kd==='cq'){const m=w.mode;return 'Počet = množstvo × '+(m==='pd'?'osobodni':m==='day'?'dní':'1 (pevná suma)')+'\n= '+nf(N(w.qty))+(m==='pd'?' × '+nf(r.crew.pd)+' osobodní ('+nf(r.crew.pd/(r.crew.days||1))+' os. × '+nf(r.crew.days)+' dní)':m==='day'?' × '+nf(r.crew.days)+' dní':'')+' = '+nf(w.q)}
+ if(k==='extra')return 'Spolu = počet × cena\n= '+nf(w.q)+' × '+eur(N(w.price))+' = '+eur(w.cost);
+ if(k==='crew'){if(!W.emp)return'Zamestnanci nie sú zaškrtnutí, preto sa nepočítajú.';const n=N(w.n),sh=(w.share===''||w.share==null?100:N(w.share)),h=n*r.crew.days*hpd*sh/100,g=h*N(w.rate),s=w.sub?0:g*N(p.soc)/100;
+  return 'Hodiny = '+nf(n)+' os. × '+nf(r.crew.days)+' dní × '+nf(hpd)+' h × '+nf(sh)+' % = '+nf(h)+' h\nHrubá mzda = '+nf(h)+' h × '+eur(N(w.rate))+' = '+eur(g)+'\n'+(w.sub?'Odvody: žiadne (zaškrtnuté „Bez odvodov“)':'Odvody = '+eur(g)+' × '+nf(N(p.soc))+' % = '+eur(s))+'\nSpolu = '+eur(w.cost)}
+ if(k==='szco'){if(!W.szco)return'Živnostníci nie sú zaškrtnutí, preto sa nepočítajú.';const n=N(w.n),sh=(w.share===''||w.share==null?100:N(w.share)),rt=eur(N(w.rate));let t;
+  if(w.mode==='h')t=nf(n)+' os. × '+nf(r.crew.days)+' dní × '+nf(hpd)+' h × '+nf(sh)+' % × '+rt+'/h';
+  else if(w.mode==='d')t=nf(n)+' os. × '+nf(r.crew.days)+' dní × '+nf(sh)+' % × '+rt+'/deň';
+  else if(w.mode==='a')t=nf(A)+' m² × '+nf(sh)+' % × '+rt+'/m²';
+  else if(w.mode==='p')t=nf(N(p.perim))+' m × '+nf(sh)+' % × '+rt+'/m';
+  else if(w.mode==='o')t=nf(N(p.outlets))+' vpustov × '+nf(sh)+' % × '+rt+'/vpust';
+  else t=nf(n)+' × '+rt+' (pevná cena)';
+  return 'Faktúra = '+t+' = '+eur(w.base)+(w.vatc?'\n+ DPH, ktorú si neodpočítaš: '+eur(w.vatc):'')+'\nSpolu = '+eur(w.cost)}
+ }catch(e){return''}return''}
+const tb=document.createElement('div');tb.id='tipbox';document.body.appendChild(tb);let pinEl=null;
+function tipText(el){const d=el.dataset;if(d.d)return dynRow(d.d);const e=TI[d.ti];if(!e)return'';let x=e.x;if(e.f){try{const y=e.f(calc());if(y)x+='\n\n'+y}catch(err){}}return x}
+function hideTip(){tb.style.display='none'}
+function showTip(el){const t=tipText(el);if(!t){hideTip();return}tb.textContent=t;tb.style.display='block';tb.style.left='0px';tb.style.top='0px';const r=el.getBoundingClientRect(),w=tb.offsetWidth,h=tb.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),Math.max(8,vw-w-8)),y=r.bottom+8;if(y+h>vh-8)y=Math.max(8,r.top-h-8);tb.style.left=x+'px';tb.style.top=y+'px'}
+const iOf=e=>e.target&&e.target.closest?e.target.closest('.i'):null;
+document.addEventListener('mouseover',e=>{const i=iOf(e);if(i&&!pinEl)showTip(i)});
+document.addEventListener('mouseout',e=>{const i=iOf(e);if(i&&!pinEl)hideTip()});
+document.addEventListener('click',e=>{const i=iOf(e);if(i){e.preventDefault();if(pinEl===i){pinEl=null;hideTip()}else{pinEl=i;showTip(i)}}else if(pinEl){pinEl=null;hideTip()}},true);
+window.addEventListener('scroll',()=>{pinEl=null;hideTip()},true);
+document.addEventListener('input',()=>{if(tb.style.display==='block'&&!pinEl)hideTip()},true);
+function setD(td,t,key){if(!td)return;td.innerHTML=esc(t)+`<span class="i" data-d="${key}">i</span>`}
+const FID=['var','ptarget','pdims','qmode','qunit','qph','msub','mbody','cfprod','wk-emp','wk-szco','logo'];
+function lblOf(el){const l=el.previousElementSibling;if(l&&l.tagName==='LABEL')return l;const pe=el.parentElement;if(pe&&pe.tagName==='LABEL')return pe;return pe?pe.querySelector(':scope>label'):null}
+const ic=id=>`<span class="i" data-ti="${id}">i</span>`;
+function tipId(ctx,txt){for(const [c,re,id] of RULES){if((c===ctx||(c instanceof RegExp&&c.test(ctx)))&&re.test(txt))return id}return null}
+function decorate(){
+ document.querySelectorAll('[data-m],[data-p],[data-c]').forEach(el=>{if(el.closest('.q'))return;const k=el.dataset.m!=null?'m.'+el.dataset.m:el.dataset.p!=null?'p.'+el.dataset.p:'c.'+el.dataset.c;if(!TI[k])return;const l=lblOf(el);if(l&&!l.querySelector('.i'))l.insertAdjacentHTML('beforeend',ic(k))});
+ FID.forEach(id=>{const el=document.getElementById(id);if(!el||!TI['f.'+id])return;const l=lblOf(el);if(l&&!l.querySelector('.i'))l.insertAdjacentHTML('beforeend',ic('f.'+id))});
+ document.querySelectorAll('#t-mat th,#t-lab th,#t-oth th,#t-parts th,#t-cf th,#t-crew th,#t-szco th,#t-extra th,#fin th').forEach(th=>{if(th.querySelector('.i'))return;const id=tipId(th.closest('table').id,th.textContent.trim());if(id)th.insertAdjacentHTML('beforeend',ic(id))});
+ document.querySelectorAll('#sum .sr,#crewsum .sr,#fin2 .sr').forEach(rw=>{const sp=rw.firstElementChild;if(!sp||sp.querySelector('.i'))return;const id=tipId(rw.closest('#sum,#crewsum,#fin2').id,sp.textContent.trim());if(id)sp.insertAdjacentHTML('beforeend',ic(id))});
+ document.querySelectorAll('#v-calc h2').forEach(h=>{if(h.querySelector('.i'))return;const id=tipId('h2',h.textContent.trim());if(id)h.insertAdjacentHTML('beforeend',ic(id))})}
+let dq=0;new MutationObserver(()=>{if(dq)return;dq=requestAnimationFrame(()=>{dq=0;decorate()})}).observe(document.getElementById('v-calc'),{childList:true,subtree:true});
+renderPresets('pvc');fillInputs();renderAll();update();dirty=false;loadPhotos();decorate();
+</script></body></html>
